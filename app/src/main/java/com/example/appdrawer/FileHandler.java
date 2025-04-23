@@ -3,9 +3,14 @@ package com.example.appdrawer;
 import android.content.Context;
 import android.os.Build;
 import android.os.Environment;
+
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -13,7 +18,7 @@ import java.util.TimeZone;
 
 public class FileHandler {
     private File csvFile;
-    private FileWriter csvWriter;
+    private BufferedWriter csvWriter;
     private boolean isRecording = false;
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
 
@@ -83,15 +88,25 @@ public class FileHandler {
 
     //Criação do ficheiro CSV
     public void startFileRecording() throws IOException {
-        File directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);    //Diretório de armazenamento
-        String filename = "sensor_data_" + dateFormat.format(new Date()) + ".csv";  //Nome do ficheiro
+        File directory = Environment
+                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+        String filename = "sensor_data_" + dateFormat.format(new Date()) + ".csv";
         csvFile = new File(directory, filename);
-        csvWriter = new FileWriter(csvFile);
-        //Escrita no CSV
-        csvWriter.append(introMetadados);
-        csvWriter.append("Sensor, Timestamp, Valor_X, Valor_Y, Valor_Z\n");
+
+        //Writer em UTF-8
+        FileOutputStream fos = new FileOutputStream(csvFile);
+        csvWriter = new BufferedWriter(new OutputStreamWriter(fos, StandardCharsets.UTF_8));
+
+        //Escreve metadados numa só célula
+        String escapedMeta = introMetadados.replace("\"", "\"\"");
+        csvWriter.append("\"").append(escapedMeta).append("\"\n");
+
+        //Header do CSV
+        csvWriter.append("Sensor,Timestamp,Valor_X,Valor_Y,Valor_Z\n");
+
         isRecording = true;
     }
+
 
     //Escrever os dados nas linhas do CSV
     public void writeData(String dataLine) {

@@ -18,6 +18,8 @@ import java.util.TimeZone;
 
 public class FileHandler {
     private File csvFile;
+    private File sessionDir;
+
     private BufferedWriter csvWriter;
     private boolean isRecording = false;
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
@@ -87,13 +89,9 @@ public class FileHandler {
     }
 
     //Criação do ficheiro CSV
-    public void startFileRecording() throws IOException {
-        File directory = Environment
-                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+    public void startFileRecording(File sessionDir) throws IOException {
         String filename = "sensor_data_" + dateFormat.format(new Date()) + ".csv";
-        csvFile = new File(directory, filename);
-
-        //Writer em UTF-8
+        csvFile = new File(sessionDir, filename);
         FileOutputStream fos = new FileOutputStream(csvFile);
         csvWriter = new BufferedWriter(new OutputStreamWriter(fos, StandardCharsets.UTF_8));
 

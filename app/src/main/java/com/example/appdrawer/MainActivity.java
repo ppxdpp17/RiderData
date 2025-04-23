@@ -1,7 +1,10 @@
 package com.example.appdrawer;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.widget.ImageButton;
@@ -10,6 +13,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.github.anastr.speedviewlib.ImageSpeedometer;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
     private PermissionHandler permissionHandler;
@@ -27,7 +35,9 @@ public class MainActivity extends AppCompatActivity {
             android.Manifest.permission.RECORD_AUDIO,
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             android.Manifest.permission.ACCESS_COARSE_LOCATION,
+            //android.Manifest.permission.WRITE_EXTERNAL_STORAGE
     };
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +49,36 @@ public class MainActivity extends AppCompatActivity {
         if (!permissionHandler.arePermissionsGranted()) {
             permissionHandler.requestPermissions();
         }
+
+
+
+        SharedPreferences prefs = getSharedPreferences("appPrefs", MODE_PRIVATE);
+        String sessionPath = prefs.getString("sessionDirPath", null);
+        File sessionDir;
+        if (sessionPath == null) {
+            // raiz RiderData em DOCUMENTS
+            File root = new File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+                    "RiderData"
+            );
+            if (!root.exists()) root.mkdirs();
+
+            // nome com timestamp
+            String ts = new SimpleDateFormat("dd_MM_yyyy_HH_mm_ss", Locale.getDefault())
+                    .format(new Date());
+            sessionDir = new File(root, "Collection_" + ts);
+            sessionDir.mkdirs();
+
+            // grava para as próximas execuções
+            prefs.edit()
+                    .putString("sessionDirPath", sessionDir.getAbsolutePath())
+                    .apply();
+        } else {
+            sessionDir = new File(sessionPath);
+        }
+
+        // ◼ 2) Iniciar FileHandler com o diretório desta sessão
+        fileHandler = new FileHandler(this);
 
         //Conexão entre os elementos do UI
         DrawerLayout drawerLayout = findViewById(R.id.drawerLayout);
@@ -102,16 +142,31 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private File createSessionDirectory() {
+        File root = new File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+                "RiderData"
+        );
+        if (!root.exists()) root.mkdirs();
+
+        String ts = new SimpleDateFormat("dd_MM_yyyy_HH_mm_ss", Locale.getDefault())
+                .format(new Date());
+        File sessionDir = new File(root, "Collection_" + ts);
+        sessionDir.mkdirs();
+        return sessionDir;
+    }
+
     //Metodos a ser chamados pelos botões de start/stop gravar
     public void startRecording(android.view.View view) {
+        File sessionDir = createSessionDirectory();
         if (permissionHandler.arePermissionsGranted()) {
             try {
-                fileHandler.startFileRecording();
+                fileHandler.startFileRecording(sessionDir);
             } catch (Exception e) {
                 e.printStackTrace();
             }
             if (videoHandler != null) {
-                videoHandler.startVideoRecording();
+                videoHandler.startVideoRecording(sessionDir);
             }
         }
     }

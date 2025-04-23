@@ -17,6 +17,8 @@ import java.util.Locale;
 
 public class VideoHandler {
     private Camera camera;
+    private File sessionDir;
+
     private MediaRecorder mediaRecorder;
     private boolean isRecording = false;
     private SurfaceHolder surfaceHolder;
@@ -52,7 +54,7 @@ public class VideoHandler {
     }
 
     //Metodo para iniciar a gravação de vídeo (assumindo que a preview já está ativa)
-    public void startVideoRecording() {
+    public void startVideoRecording(File sessionDir) {
         try {
             //Supondo que a câmera já esteja aberta e com preview iniciado
             camera.unlock();
@@ -62,15 +64,15 @@ public class VideoHandler {
             mediaRecorder.setVideoSource(MediaRecorder.VideoSource.CAMERA);
             mediaRecorder.setProfile(CamcorderProfile.get(CamcorderProfile.QUALITY_HIGH));
 
-            File mediaStorageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "MyCameraApp");
-            if (!mediaStorageDir.exists() && !mediaStorageDir.mkdirs()) {
-                Toast.makeText(context, "Falha ao criar diretório de armazenamento", Toast.LENGTH_SHORT).show();
+            //File mediaStorageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "MyCameraApp");
+            if (!sessionDir.exists() && !sessionDir.mkdirs()) {
+                Toast.makeText(context, "Falha ao criar diretório de vídeo", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             String timeStamp = dateFormat.format(new Date());
             String videoFileName = "sensor_data" + timeStamp + ".mp4";
-            File mediaFile = new File(mediaStorageDir, videoFileName);
+            File mediaFile = new File(sessionDir, videoFileName);
             mediaRecorder.setOutputFile(mediaFile.getAbsolutePath());
 
             mediaRecorder.prepare();

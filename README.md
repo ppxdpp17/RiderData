@@ -16,14 +16,23 @@ Esta aplicação foi desenvolvida para:
 
 ## Estrutura atual do repositório
 ├─ app/ #Android Source Code (Android Studio project)
+
 ├─ gradle/
+
 ├─ .gitignore
+
 ├─ build.gradle.kts
+
 ├─ gradle.properties
+
 ├─ gradlew
+
 ├─ gradlew.bat
+
 ├─ settings.gradle.kts
+
 ├─ LICENSE
+
 └─ README.md
 
 ---
@@ -52,8 +61,11 @@ Exemplos de sensores / formatos:
 
 ### Exemplo de linhas reais
 ACEL,1625059200123,0.12,-9.81,0.03
+
 GYRO,1625059200125,0.001,0.002,-0.003
+
 AHRS,1625059200150,1.3,-0.5,180.0
+
 GPS,1625059201000,41.3005,-7.7480,12.4
 
 ---

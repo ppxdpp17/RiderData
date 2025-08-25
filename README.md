@@ -17,16 +17,16 @@ Esta aplicação foi desenvolvida para:
 ---
 
 ## 📁 Estrutura atual do repositório
-├─ app/ # Android Source Code (Android Studio project) 
-├─ gradle/ 
-├─ .gitignore 
-├─ build.gradle.kts 
-├─ gradle.properties 
-├─ gradlew 
-├─ gradlew.bat 
-├─ settings.gradle.kts 
-├─ LICENSE 
-└─ README.md
+├─ app/ # Android Source Code (Android Studio project)  
+├─ gradle/  
+├─ .gitignore  
+├─ build.gradle.kts  
+├─ gradle.properties  
+├─ gradlew  
+├─ gradlew.bat  
+├─ settings.gradle.kts  
+├─ LICENSE  
+└─ README.md  
 
 
 ---
@@ -49,17 +49,17 @@ Esta aplicação foi desenvolvida para:
 
 Cada linha do CSV segue o formato:
 
-ACEL,Timestamp,accX,accY,accZ 
-GYRO,Timestamp,gyrX,gyrY,gyrZ 
-AHRS,Timestamp,roll,pitch,yaw 
+ACEL,Timestamp,accX,accY,accZ  
+GYRO,Timestamp,gyrX,gyrY,gyrZ  
+AHRS,Timestamp,roll,pitch,yaw  
 GPS,Timestamp,lat,lon,spd
 
 
 ### 📌 Exemplo de linhas reais
 
-ACEL,1625059200123,0.12,-9.81,0.03 
-GYRO,1625059200125,0.001,0.002,-0.003 
-AHRS,1625059200150,1.3,-0.5,180.0 
+ACEL,1625059200123,0.12,-9.81,0.03  
+GYRO,1625059200125,0.001,0.002,-0.003  
+AHRS,1625059200150,1.3,-0.5,180.0  
 GPS,1625059201000,41.3005,-7.7480,12.4
 
 
@@ -83,7 +83,7 @@ GPS,1625059201000,41.3005,-7.7480,12.4
 
 1. Abrir a pasta do projecto no Android Studio (`app/`)  
 2. Verificar o `build.gradle.kts` e configurar o SDK/JDK conforme necessário  
-3. Ligar um dispositivo Android físico (recomendado para sensores reais) ou usar emulador  
+3. Ligar um dispositivo Android físico  
 4. Executar a app  
 
 ---
@@ -92,12 +92,12 @@ GPS,1625059201000,41.3005,-7.7480,12.4
 
 Versões compiladas da aplicação (APK) disponíveis para testes e uso direto:
 
-- Última versão: [v2.0.0](https://github.com/seu-repositorio/releases)
-- Histórico completo disponível na secção [Releases](https://github.com/seu-repositorio/releases)
+- Última versão: [v2.0.0](https://github.com/ppxdpp17/RiderData/releases/tag/v2.0.0)
+- Histórico completo disponível na secção [Releases](https://github.com/ppxdpp17/RiderData/releases)
 
 ---
 
-## 📸 Screenshots
+<!--## 📸 Screenshots
 
 Abaixo estão algumas imagens da aplicação em funcionamento:
 
@@ -106,4 +106,4 @@ Abaixo estão algumas imagens da aplicação em funcionamento:
 | ![Main](https://github.com/seu-repositorio/assets/main_screen.png) | ![Sensors](https://github.com/seu-repositorio/assets/sensors.png) | ![Video](https://github.com/seu-repositorio/assets/video_recording.png) |
 
 ---
-
+-->

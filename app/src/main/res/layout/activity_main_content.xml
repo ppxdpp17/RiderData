@@ -46,30 +46,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!--<ImageView
-            android:id="@+id/imageVelocimetro"
-            android:layout_width="304dp"
-            android:layout_height="225dp"
-            android:layout_marginBottom="135dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/velocimetro" />-->
-
-        <!-- <ImageView
-            android:id="@+id/pointerImg"
-            android:layout_width="46dp"
-            android:layout_height="90dp"
-            android:rotation="-135"
-            app:layout_constraintBottom_toBottomOf="@+id/imageVelocimetro"
-            app:layout_constraintEnd_toEndOf="@+id/imageVelocimetro"
-            app:layout_constraintHorizontal_bias="0.29"
-            app:layout_constraintStart_toStartOf="@+id/imageVelocimetro"
-            app:layout_constraintTop_toTopOf="@+id/imageVelocimetro"
-            app:layout_constraintVertical_bias="0.96"
-            app:srcCompat="@drawable/pointer" /> -->
-
         <com.github.anastr.speedviewlib.ImageSpeedometer
             android:id="@+id/speedometer"
             android:layout_width="wrap_content"
@@ -116,8 +92,8 @@
             app:layout_constraintVertical_bias="0.0"
             app:srcCompat="@drawable/startbtn" />
 
-        <SurfaceView
-            android:id="@+id/surfaceView"
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
             android:layout_width="178dp"
             android:layout_height="82dp"
             app:layout_constraintBottom_toBottomOf="parent"

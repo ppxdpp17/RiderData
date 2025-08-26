@@ -81,8 +81,6 @@ public class VideoHandler {
     }
 
     //Inicia a gravação de vídeo
-    // Dentro de VideoHandler.java
-
     @SuppressLint("MissingPermission")
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) return;

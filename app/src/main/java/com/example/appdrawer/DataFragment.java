@@ -1,4 +1,4 @@
-﻿package com.example.appdrawer;
+package com.example.appdrawer;
 
 import android.os.Bundle;
 

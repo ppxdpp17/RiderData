@@ -10,8 +10,10 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -51,7 +53,9 @@ public class MainActivity extends AppCompatActivity {
 
         //Configuração da Nova Navegação
         BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        NavHostFragment navHostFragment = (NavHostFragment) fragmentManager.findFragmentById(R.id.nav_host_fragment);
+        NavController navController = navHostFragment.getNavController();
         NavigationUI.setupWithNavController(navView, navController);
 
         //Iniciar o PermissionHandler e verificar permissões
@@ -60,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
             permissionHandler.requestPermissions();
         }
 
+        /*
         SharedPreferences prefs = getSharedPreferences("appPrefs", MODE_PRIVATE);
         String sessionPath = prefs.getString("sessionDirPath", null);
         File sessionDir;
@@ -100,6 +105,7 @@ public class MainActivity extends AppCompatActivity {
 
         //Configurar o SurfaceView e o VideoHandler
         videoHandler = new VideoHandler(this, this, previewView);
+         */
     }
 
     private File createSessionDirectory() {
@@ -141,8 +147,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        sensorHandler.unregisterSensors();
+        /*sensorHandler.unregisterSensors();
         gpsHandler.stopLocationUpdates();
+        */
     }
 
     //Metodo a ser invocado quando temos o resultado do pedido das permissões

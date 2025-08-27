@@ -9,6 +9,14 @@ import android.view.SurfaceHolder;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+
 import androidx.camera.view.PreviewView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -25,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
     private GPSHandler gpsHandler;
     private FileHandler fileHandler;
     private VideoHandler videoHandler;
-    private UIHandler uiHandler;
     private PreviewView previewView;
 
     //Permissões necessárias
@@ -41,6 +48,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        //Configuração da Nova Navegação
+        BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
+        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
+        NavigationUI.setupWithNavController(navView, navController);
 
         //Iniciar o PermissionHandler e verificar permissões
         permissionHandler = new PermissionHandler(this, REQUIRED_PERMISSIONS);
@@ -76,46 +88,17 @@ public class MainActivity extends AppCompatActivity {
         //Iniciar FileHandler com o diretório desta sessão
         fileHandler = new FileHandler(this);
 
-        //Conexão entre os elementos do UI
-        DrawerLayout drawerLayout = findViewById(R.id.drawerLayout);
-        ImageButton buttonDrawerToggle = findViewById(R.id.buttonDrawerToggle);
-        ImageButton buttonDrawerClose = findViewById(R.id.buttonDrawerClose);
-        TextView tvAccelX = findViewById(R.id.tvAccelX);
-        TextView tvAccelY = findViewById(R.id.tvAccelY);
-        TextView tvAccelZ = findViewById(R.id.tvAccelZ);
-        TextView tvGyroX = findViewById(R.id.tvGyroX);
-        TextView tvGyroY = findViewById(R.id.tvGyroY);
-        TextView tvGyroZ = findViewById(R.id.tvGyroZ);
-        TextView tvAHRSpitch = findViewById(R.id.tvAHRSpitch);
-        TextView tvAHRSroll = findViewById(R.id.tvAHRSroll);
-        TextView tvAHRSyaw = findViewById(R.id.tvAHRSyaw);
-        TextView tvGPSlat = findViewById(R.id.tvGPSlat);
-        TextView tvGPSlong = findViewById(R.id.tvGPSlong);
-        TextView tvSpeed = findViewById(R.id.tvSpeed);
-        ImageSpeedometer imageSpeedometer = findViewById(R.id.speedometer);
-
-        //Iniciar o UIHandler
-        uiHandler = new UIHandler(findViewById(android.R.id.content),
-                tvAccelX, tvAccelY, tvAccelZ,
-                tvGyroX, tvGyroY, tvGyroZ,
-                tvAHRSpitch, tvAHRSroll, tvAHRSyaw,
-                tvGPSlat, tvGPSlong, tvSpeed,
-                imageSpeedometer,
-                drawerLayout, buttonDrawerToggle, buttonDrawerClose);
 
         //Iniciar o FileHandler
         fileHandler = new FileHandler(this);
 
         //Iniciar o SensorHandler
-        sensorHandler = new SensorHandler(this, uiHandler, fileHandler);
         sensorHandler.registerSensors();
 
         // Iniciar o GPSHandler
-        gpsHandler = new GPSHandler(this, uiHandler, fileHandler);
         gpsHandler.startLocationUpdates();
 
         //Configurar o SurfaceView e o VideoHandler
-        previewView = findViewById(R.id.previewView);
         videoHandler = new VideoHandler(this, this, previewView);
     }
 

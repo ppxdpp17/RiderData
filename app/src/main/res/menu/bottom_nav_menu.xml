@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/mapFragment"
+        android:icon="@drawable/baseline_map_24"
+        android:title="Mapa" />
+
+    <item
+        android:id="@+id/sensorsFragment"
+        android:icon="@drawable/baseline_sensors_24"
+        android:title="Sensores" />
+
+    <item
+        android:id="@+id/dataFragment"
+        android:icon="@drawable/outline_add_24"
+        android:title="Dados" />
+
+    <item
+        android:id="@+id/settingsFragment"
+        android:icon="@drawable/outline_bolt_24"
+        android:title="Definições" />
+</menu>

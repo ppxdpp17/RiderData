@@ -1,64 +1,125 @@
 package com.example.appdrawer;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link SettingsFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.slider.Slider;
+import com.google.android.material.switchmaterial.SwitchMaterial;
+
 public class SettingsFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    //Chaves para guardar as preferências
+    public static final String PREFS_NAME = "AppDrawerPrefs";
+    public static final String KEY_ACCEL_FREQ = "accel_freq";
+    public static final String KEY_GYRO_FREQ = "gyro_freq";
+    public static final String KEY_AHRS_FREQ = "ahrs_freq";
+    public static final String KEY_LOCAL_STORAGE = "local_storage";
+    public static final String KEY_AUTO_SEND = "auto_send";
+    public static final String KEY_BURACO = "buraco";
+    public static final String KEY_AGRESsiva = "agressiva";
+    public static final String KEY_LOMBA = "lomba";
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
 
-    public SettingsFragment() {
-        // Required empty public constructor
-    }
+    private SharedPreferences sharedPreferences;
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment SettingsFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static SettingsFragment newInstance(String param1, String param2) {
-        SettingsFragment fragment = new SettingsFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
+    //Componentes da UI
+    private Slider sliderAccel, sliderGyro, sliderAhrs;
+    private SwitchMaterial switchLocal, switchServer;
+    private CheckBox checkBuraco, checkAgressiva, checkLomba;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_settings, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        //Inicializa o SharedPreferences
+        sharedPreferences = requireActivity().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+
+        initViews(view);
+        loadSettings();
+        setupListeners();
+    }
+
+    //Método para ligar as variáveis aos componentes do XML
+    private void initViews(View view) {
+        sliderAccel = view.findViewById(R.id.sliderAccel);
+        sliderGyro = view.findViewById(R.id.sliderGyro);
+        sliderAhrs = view.findViewById(R.id.sliderAhrs);
+        switchLocal = view.findViewById(R.id.switchLocal);
+        switchServer = view.findViewById(R.id.switchServer);
+        checkBuraco = view.findViewById(R.id.checkBuraco);
+        checkAgressiva = view.findViewById(R.id.checkAgressiva);
+        checkLomba = view.findViewById(R.id.checkLomba);
+    }
+
+    //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
+    private void loadSettings() {
+        //Frequências (com um valor padrão de 50Hz se nada estiver guardado)
+        sliderAccel.setValue(sharedPreferences.getFloat(KEY_ACCEL_FREQ, 50.0f));
+        sliderGyro.setValue(sharedPreferences.getFloat(KEY_GYRO_FREQ, 50.0f));
+        sliderAhrs.setValue(sharedPreferences.getFloat(KEY_AHRS_FREQ, 50.0f));
+
+        //Opções de armazenamento (local por default)
+        switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
+        switchServer.setChecked(sharedPreferences.getBoolean(KEY_AUTO_SEND, false));
+
+        //Carregar alertas (apenas condução agressiva por default
+        checkBuraco.setChecked(sharedPreferences.getBoolean(KEY_BURACO, false));
+        checkAgressiva.setChecked(sharedPreferences.getBoolean(KEY_AGRESsiva, true));
+        checkLomba.setChecked(sharedPreferences.getBoolean(KEY_LOMBA, false));
+
+    }
+
+    //Método para configurar os listeners que guardam as alterações
+    private void setupListeners() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+
+        sliderAccel.addOnChangeListener((slider, value, fromUser) -> {
+            editor.putFloat(KEY_ACCEL_FREQ, value).apply();
+        });
+
+        sliderGyro.addOnChangeListener((slider, value, fromUser) -> {
+            editor.putFloat(KEY_GYRO_FREQ, value).apply();
+        });
+
+        sliderAhrs.addOnChangeListener((slider, value, fromUser) -> {
+            editor.putFloat(KEY_AHRS_FREQ, value).apply();
+        });
+
+        switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_LOCAL_STORAGE, isChecked).apply();
+        });
+
+        switchServer.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_AUTO_SEND, isChecked).apply();
+        });
+
+        //Adicionar listeners para os checkboxes aqui
+        checkBuraco.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_BURACO, isChecked).apply();
+        });
+
+        checkAgressiva.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_AGRESsiva, isChecked).apply();
+        });
+
+        checkLomba.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_LOMBA, isChecked).apply();
+        });
+
     }
 }

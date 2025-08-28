@@ -168,13 +168,27 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Acelerómetro"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Acelerómetro"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+            <CheckBox
+                android:id="@+id/checkShowAccelChart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mostrar"
+                android:textColor="@color/white"
+                android:checked="true"/>
+        </LinearLayout>
 
         <com.github.mikephil.charting.charts.LineChart
             android:id="@+id/chartAccel"
@@ -182,13 +196,27 @@
             android:layout_height="200dp"
             android:layout_marginTop="8dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Giroscópio"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Giroscópio"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+            <CheckBox
+                android:id="@+id/checkShowGyroChart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mostrar"
+                android:textColor="@color/white"
+                android:checked="true"/>
+        </LinearLayout>
 
         <com.github.mikephil.charting.charts.LineChart
             android:id="@+id/chartGyro"
@@ -196,13 +224,28 @@
             android:layout_height="200dp"
             android:layout_marginTop="8dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="AHRS (Pitch, Roll, Yaw)"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="AHRS (Pitch, Roll, Yaw)"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+            <CheckBox
+                android:id="@+id/checkShowAhrsChart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mostrar"
+                android:textColor="@color/white"
+                android:checked="true"/>
+        </LinearLayout>
+
         <com.github.mikephil.charting.charts.LineChart
             android:id="@+id/chartAhrs"
             android:layout_width="match_parent"

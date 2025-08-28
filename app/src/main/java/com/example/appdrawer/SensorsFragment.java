@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,12 +32,18 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     private TextView tvAccelData, tvGyroData, tvAhrsData, tvGpsData;
     private SwitchMaterial switchAccel, switchGyro, switchAhrs, switchGps;
     private LineChart chartAccel, chartGyro, chartAhrs;
+    private CheckBox checkShowAccelChart, checkShowGyroChart, checkShowAhrsChart;
 
     //Logic Handlers
     private SensorHandler sensorHandler;
 
     //Iniciar aqui o FileHandler e GPSHandler
     private SharedPreferences sharedPreferences;
+
+    //Chaves para os gráficos
+    public static final String KEY_SHOW_ACCEL_CHART = "show_accel_chart";
+    public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
+    public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
     private final DecimalFormat df = new DecimalFormat("#.###");
 
@@ -89,6 +96,9 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         chartAccel = view.findViewById(R.id.chartAccel);
         chartGyro = view.findViewById(R.id.chartGyro);
         chartAhrs = view.findViewById(R.id.chartAhrs);
+        checkShowAccelChart = view.findViewById(R.id.checkShowAccelChart);
+        checkShowGyroChart = view.findViewById(R.id.checkShowGyroChart);
+        checkShowAhrsChart = view.findViewById(R.id.checkShowAhrsChart);
     }
 
     private void setupCharts() {
@@ -163,6 +173,19 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         if (switchGyro.isChecked()) sensorHandler.registerGyroscope();
         if (switchAhrs.isChecked()) sensorHandler.registerAhrs();
 
+        //Carregar o estado de visibilidade dos gráficos (padrão: visível)
+        boolean showAccel = sharedPreferences.getBoolean(KEY_SHOW_ACCEL_CHART, true);
+        checkShowAccelChart.setChecked(showAccel);
+        chartAccel.setVisibility(showAccel ? View.VISIBLE : View.GONE);
+
+        boolean showGyro = sharedPreferences.getBoolean(KEY_SHOW_GYRO_CHART, true);
+        checkShowGyroChart.setChecked(showGyro);
+        chartGyro.setVisibility(showGyro ? View.VISIBLE : View.GONE);
+
+        boolean showAhrs = sharedPreferences.getBoolean(KEY_SHOW_AHRS_CHART, true);
+        checkShowAhrsChart.setChecked(showAhrs);
+        chartAhrs.setVisibility(showAhrs ? View.VISIBLE : View.GONE);
+
         //Adicionar Lógica para o GPS aqui
     }
 
@@ -188,6 +211,23 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         });
 
         // Listener para o switch do GPS
+
+
+
+        checkShowAccelChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_SHOW_ACCEL_CHART, isChecked).apply();
+            chartAccel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+
+        checkShowGyroChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_SHOW_GYRO_CHART, isChecked).apply();
+            chartGyro.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+
+        checkShowAhrsChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(KEY_SHOW_AHRS_CHART, isChecked).apply();
+            chartAhrs.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
     }
 
     private long startTimeAccel = 0;

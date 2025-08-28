@@ -10,60 +10,51 @@ import androidx.core.app.ActivityCompat;
 import java.util.Locale;
 
 public class GPSHandler implements LocationListener {
+
+    public interface GPSDataListener {
+        void onLocationUpdate(Location location);
+    }
+
     private LocationManager locationManager;
     private Context context;
-    private UIHandler uiHandler;
     private FileHandler fileHandler;
+    private GPSDataListener listener;
 
-    //Ligação entre os vários handlers
-    public GPSHandler(Context context, UIHandler uiHandler, FileHandler fileHandler) {
+    public GPSHandler(Context context, FileHandler fileHandler, GPSDataListener listener) {
         this.context = context;
-        this.uiHandler = uiHandler;
         this.fileHandler = fileHandler;
+        this.listener = listener;
         locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
     }
 
-    //Começar a receber dados do GPS
     public void startLocationUpdates() {
-        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, this);
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
         }
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500, 1, this); // Atualiza a cada 500ms ou 1 metro
     }
 
-    //Parar com a receção de dados do GPS
     public void stopLocationUpdates() {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
         }
     }
 
-    //Atualizar dados do GPS continuamente
     @Override
     public void onLocationChanged(Location location) {
-        float latitude = (float) location.getLatitude();
-        float longitude = (float) location.getLongitude();
-        float speedMeterPerSecond = location.getSpeed();
-        float speedKilometerPerHour = speedMeterPerSecond * 3.6f;
-        uiHandler.updateGPS(latitude, longitude, speedKilometerPerHour);
-        if (fileHandler.isRecording()) {
-            long time = System.currentTimeMillis();
-            //Escrita no ficheiro CSV
-            String line = String.format(Locale.getDefault(), "GPS," + time + "," + latitude + "," + longitude + "," + speedKilometerPerHour + "\n");
+        if (listener != null) {
+            listener.onLocationUpdate(location);
+        }
+
+        if (fileHandler != null && fileHandler.isRecording()) {
+            float speedKmh = location.getSpeed() * 3.6f;
+            String line = String.format(Locale.getDefault(), "GPS,%d,%.6f,%.6f,%.2f\n",
+                    System.currentTimeMillis(),
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    speedKmh);
             fileHandler.writeData(line);
         }
-    }
-
-    //Métodos obrigatórios do GPS
-    @Override
-    public void onStatusChanged(String provider, int status, android.os.Bundle extras) {
-    }
-
-    @Override
-    public void onProviderEnabled(String provider) {
-    }
-
-    @Override
-    public void onProviderDisabled(String provider) {
     }
 }

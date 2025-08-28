@@ -59,4 +59,7 @@ dependencies {
 
     //Dependência relativa ao gráfico
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    //Dependência relativa ao mapa
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
 }

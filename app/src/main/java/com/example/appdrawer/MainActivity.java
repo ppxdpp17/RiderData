@@ -24,6 +24,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.github.anastr.speedviewlib.ImageSpeedometer;
 
+import org.osmdroid.config.Configuration;
+import android.preference.PreferenceManager;
+
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -49,6 +52,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        //Configuração do OSMDroid
+        Configuration.getInstance().load(getApplicationContext(),
+                PreferenceManager.getDefaultSharedPreferences(getApplicationContext()));
+        Configuration.getInstance().setUserAgentValue(getPackageName());
+
         setContentView(R.layout.activity_main);
 
         //Configuração da Nova Navegação

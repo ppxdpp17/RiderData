@@ -162,7 +162,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         if (switchAccel.isChecked()) sensorHandler.registerAccelerometer();
         if (switchGyro.isChecked()) sensorHandler.registerGyroscope();
         if (switchAhrs.isChecked()) sensorHandler.registerAhrs();
-        
+
         //Adicionar Lógica para o GPS aqui
     }
 

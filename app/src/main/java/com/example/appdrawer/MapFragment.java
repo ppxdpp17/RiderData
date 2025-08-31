@@ -16,6 +16,10 @@ import androidx.annotation.Nullable;
 import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavDirections;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.appdrawer.MapFragmentDirections;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -151,8 +155,16 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
         fileHandler.stopFileRecording();
         videoHandler.stopVideoRecording();
         isRecording = false;
-        fabRecord.setImageResource(R.drawable.outline_blur_short_24); // Voltar para ícone de play
+        fabRecord.setImageResource(R.drawable.outline_autostop_24);
         Toast.makeText(getContext(), "Gravação finalizada", Toast.LENGTH_SHORT).show();
+
+        // Navegar para o DataFragment usando Safe Args
+        if (currentSessionDir != null) {
+            NavDirections action =
+                    MapFragmentDirections.actionMapFragmentToDataFragment(currentSessionDir.getAbsolutePath());
+            NavHostFragment.findNavController(this).navigate(action);
+
+        }
     }
 
     private File createSessionDirectory() {

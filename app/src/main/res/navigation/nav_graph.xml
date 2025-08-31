@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,22 +9,32 @@
         android:id="@+id/mapFragment"
         android:name="com.example.appdrawer.MapFragment"
         android:label="fragment_map"
-        tools:layout="@layout/fragment_map" />
+        tools:layout="@layout/fragment_map" >
+        <action
+            android:id="@+id/action_mapFragment_to_dataFragment"
+            app:destination="@id/dataFragment" />
+    </fragment>
+
     <fragment
         android:id="@+id/sensorsFragment"
         android:name="com.example.appdrawer.SensorsFragment"
         android:label="fragment_sensors"
         tools:layout="@layout/fragment_sensors" />
+
     <fragment
         android:id="@+id/dataFragment"
         android:name="com.example.appdrawer.DataFragment"
         android:label="fragment_data"
-        tools:layout="@layout/fragment_data" />
+        tools:layout="@layout/fragment_data" >
+        <argument
+            android:name="session_path"
+            app:argType="string" />
+    </fragment>
+
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.appdrawer.SettingsFragment"
         android:label="fragment_settings"
         tools:layout="@layout/fragment_settings" />
-
 
 </navigation>

@@ -68,4 +68,8 @@ dependencies {
 
     //Dependência relativa ao mapa
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+
+    //Dependências relativas ao servidor
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }

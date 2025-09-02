@@ -168,10 +168,22 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         switchAhrs.setChecked(sharedPreferences.getBoolean("sensor_ahrs_enabled", true));
         switchGps.setChecked(sharedPreferences.getBoolean("sensor_gps_enabled", true));
 
-        //Regista os sensores com base no estado dos switches
-        if (switchAccel.isChecked()) sensorHandler.registerAccelerometer();
-        if (switchGyro.isChecked()) sensorHandler.registerGyroscope();
-        if (switchAhrs.isChecked()) sensorHandler.registerAhrs();
+        //Ler as frequências guardadas a partir do ecrã de Definições
+        //(Usa 50Hz como valor padrão se nada estiver guardado)
+        int accelFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_ACCEL_FREQ, 50.0f);
+        int gyroFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_GYRO_FREQ, 50.0f);
+        int ahrsFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_AHRS_FREQ, 50.0f);
+
+        //Registar os sensores (se estiverem ativos), passando a frequência lida
+        if (switchAccel.isChecked()) {
+            sensorHandler.registerAccelerometer(accelFreq);
+        }
+        if (switchGyro.isChecked()) {
+            sensorHandler.registerGyroscope(gyroFreq);
+        }
+        if (switchAhrs.isChecked()) {
+            sensorHandler.registerAhrs(ahrsFreq);
+        }
 
         //Carregar o estado de visibilidade dos gráficos (padrão: visível)
         boolean showAccel = sharedPreferences.getBoolean(KEY_SHOW_ACCEL_CHART, true);
@@ -194,20 +206,32 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
 
         switchAccel.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean("sensor_accel_enabled", isChecked).apply();
-            if (isChecked) sensorHandler.registerAccelerometer();
-            else sensorHandler.unregisterAccelerometer();
+            if (isChecked) {
+                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_ACCEL_FREQ, 50.0f);
+                sensorHandler.registerAccelerometer(freq);
+            } else {
+                sensorHandler.unregisterAccelerometer();
+            }
         });
 
         switchGyro.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean("sensor_gyro_enabled", isChecked).apply();
-            if (isChecked) sensorHandler.registerGyroscope();
-            else sensorHandler.unregisterGyroscope();
+            if (isChecked) {
+                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_GYRO_FREQ, 50.0f);
+                sensorHandler.registerGyroscope(freq);
+            } else {
+                sensorHandler.unregisterGyroscope();
+            }
         });
 
         switchAhrs.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean("sensor_ahrs_enabled", isChecked).apply();
-            if (isChecked) sensorHandler.registerAhrs();
-            else sensorHandler.unregisterAhrs();
+            if (isChecked) {
+                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_AHRS_FREQ, 50.0f);
+                sensorHandler.registerAhrs(freq);
+            } else {
+                sensorHandler.unregisterAhrs();
+            }
         });
 
         // Listener para o switch do GPS

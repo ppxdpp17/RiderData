@@ -34,27 +34,34 @@ public class SensorHandler implements SensorEventListener {
     }
 
     //Métodos para registar/unregister sensores individualmente
-    public void registerAccelerometer() {
-        if (accelerometer != null)
-            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_FASTEST);
+    public void registerAccelerometer(int frequencyHz) {
+        if (accelerometer != null) {
+            // Converte a frequência (Hz) para o período em microssegundos
+            int samplingPeriodUs = 1000000 / frequencyHz;
+            sensorManager.registerListener(this, accelerometer, samplingPeriodUs);
+        }
     }
     public void unregisterAccelerometer() {
         if (accelerometer != null)
             sensorManager.unregisterListener(this, accelerometer);
     }
 
-    public void registerGyroscope() {
-        if (gyroscope != null)
-            sensorManager.registerListener(this, gyroscope, SensorManager.SENSOR_DELAY_FASTEST);
+    public void registerGyroscope(int frequencyHz) {
+        if (gyroscope != null) {
+            int samplingPeriodUs = 1000000 / frequencyHz;
+            sensorManager.registerListener(this, gyroscope, samplingPeriodUs);
+        }
     }
     public void unregisterGyroscope() {
         if (gyroscope != null)
             sensorManager.unregisterListener(this, gyroscope);
     }
 
-    public void registerAhrs() {
-        if (rotationVector != null)
-            sensorManager.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_FASTEST);
+    public void registerAhrs(int frequencyHz) {
+        if (rotationVector != null) {
+            int samplingPeriodUs = 1000000 / frequencyHz;
+            sensorManager.registerListener(this, rotationVector, samplingPeriodUs);
+        }
     }
     public void unregisterAhrs() {
         if (rotationVector != null)

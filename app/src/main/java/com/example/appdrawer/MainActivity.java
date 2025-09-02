@@ -32,6 +32,10 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 public class MainActivity extends AppCompatActivity {
     private PermissionHandler permissionHandler;
     private SensorHandler sensorHandler;
@@ -57,6 +61,20 @@ public class MainActivity extends AppCompatActivity {
         Configuration.getInstance().load(getApplicationContext(),
                 PreferenceManager.getDefaultSharedPreferences(getApplicationContext()));
         Configuration.getInstance().setUserAgentValue(getPackageName());
+
+        //Código do modo fullscreen
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false); //Permite que a app desenhe por trás das barras de sistema
+
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+
+        //Esconde as barras de sistema (status e navigation)
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+
+        //Define o comportamento para quando o utilizador desliza o dedo das bordas (as barras aparecem temporariamente)
+        windowInsetsController.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        );
 
         setContentView(R.layout.activity_main);
 
@@ -131,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
         return sessionDir;
     }
 
-    //Metodos a ser chamados pelos botões de start/stop gravar
+    //Métodos a ser chamados pelos botões de start/stop gravar
     public void startRecording(android.view.View view) {
         File sessionDir = createSessionDirectory();
         if (permissionHandler.arePermissionsGranted()) {
@@ -152,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    //Metodo para fechar a aplicação
+    //Método para fechar a aplicação
     @Override
     protected void onPause() {
         super.onPause();
@@ -161,15 +179,15 @@ public class MainActivity extends AppCompatActivity {
         */
     }
 
-    //Metodo a ser invocado quando temos o resultado do pedido das permissões
+    //Método a ser invocado quando temos o resultado do pedido das permissões
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (permissionHandler.arePermissionsGranted()) {
-            // Todas as permissões foram concedidas – reinicia a aplicação automaticamente
+            //Todas as permissões foram concedidas – reinicia a aplicação automaticamente
             restartApp();
         } else {
-            // Nem todas as permissões foram aceites – mostra uma mensagem
+            //Nem todas as permissões foram aceites – mostra uma mensagem
             Toast.makeText(this, "Para usar a aplicação, é necessário aceitar todas as permissões", Toast.LENGTH_LONG).show();
         }
     }

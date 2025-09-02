@@ -60,7 +60,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         sharedPreferences = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
 
         //Criar o FileHandler
-        FileHandler fileHandler = new FileHandler(requireContext());
+        FileHandler fileHandler = FileHandler.getInstance(requireContext());
 
         //Inicializar o SensorHandler
         sensorHandler = new SensorHandler(requireContext(), fileHandler, this);

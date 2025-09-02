@@ -16,10 +16,11 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
+//Implementado com recurso ao padrão "Singleton" para não haver conflitos entre ficheiros,
+//garantindo que a aplicação usa sempre a mesma instância de FileHandler
 public class FileHandler {
     private File csvFile;
-    private File sessionDir;
-
+    private static volatile FileHandler INSTANCE = null;    //Variável estática para guardar a instância única
     private BufferedWriter csvWriter;
     private boolean isRecording = false;
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
@@ -36,9 +37,9 @@ public class FileHandler {
     private String currentDateTime;
     private String introMetadados;
 
-    //Construtor que recebe o Context
-    public FileHandler(Context context) {
-        this.context = context;
+    //Construtor que recebe o Context (privado para ninguém o poder chamar de fora)
+    private FileHandler(Context context) {
+        this.context = context.getApplicationContext();;
         //Inicia os campos que dependem do contexto e dos dados do dispositivo
         fabricante = Build.MANUFACTURER;
         modelo = Build.MODEL;
@@ -86,6 +87,18 @@ public class FileHandler {
                 "GPS - minutos e segundos (Valor_X e Valor_Y), e km/h (Valor_Z);\n" +
                 "***********************************************************************************************\n" +
                 "DADOS RECOLHIDOS:\n";
+    }
+
+    //Método público para obter a instância única
+    public static FileHandler getInstance(Context context) {
+        if (INSTANCE == null) {
+            synchronized (FileHandler.class) {
+                if (INSTANCE == null) {
+                    INSTANCE = new FileHandler(context);
+                }
+            }
+        }
+        return INSTANCE;
     }
 
     //Criação do ficheiro CSV

@@ -35,7 +35,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-// O Fragment JÁ NÃO PRECISA de implementar OnMapReadyCallback
 public class MapFragment extends Fragment implements GPSHandler.GPSDataListener {
 
     // Map & UI
@@ -69,11 +68,11 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
         previewView = view.findViewById(R.id.previewViewMap);
         mapView = view.findViewById(R.id.map_view);
 
-        // Configurar o Mapa OSMDroid
+        //Configurar o Mapa OSMDroid
         setupMap();
 
-        // Iniciar Handlers
-        fileHandler = new FileHandler(requireContext());
+        //Iniciar Handlers
+        fileHandler = FileHandler.getInstance(requireContext());
         gpsHandler = new GPSHandler(requireContext(), fileHandler, this);
         videoHandler = new VideoHandler(requireContext(), this, previewView);
 
@@ -81,51 +80,41 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
     }
 
     private void setupMap() {
-        // Define a fonte dos "azulejos" do mapa
+        //Define a fonte dos "azulejos" do mapa
         mapView.setTileSource(TileSourceFactory.MAPNIK);
 
-        // Ativa controlos de zoom e multi-touch
+        //Ativa controlos de zoom e multi-touch
         mapView.setMultiTouchControls(true);
         mapController = mapView.getController();
-        mapController.setZoom(18.0); // Nível de zoom inicial
+        mapController.setZoom(18.0); //Nível de zoom inicial
 
-        // Adiciona a camada de localização do utilizador
+        //Adiciona a camada de localização do utilizador
         myLocationOverlay = new MyLocationNewOverlay(new GpsMyLocationProvider(requireContext()), mapView);
         myLocationOverlay.enableMyLocation();
-        myLocationOverlay.enableFollowLocation(); // Faz o mapa seguir o utilizador
+        myLocationOverlay.enableFollowLocation(); //Faz o mapa seguir o utilizador
         mapView.getOverlays().add(myLocationOverlay);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        mapView.onResume(); // Essencial para o OSMDroid
+        mapView.onResume(); //Essencial para o OSMDroid
         gpsHandler.startLocationUpdates();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        mapView.onPause(); // Essencial para o OSMDroid
+        mapView.onPause(); //Essencial para o OSMDroid
         gpsHandler.stopLocationUpdates();
     }
 
     @Override
     public void onLocationUpdate(Location location) {
-        // Atualizar Velocidade
+        //Atualizar Velocidade
         float speedKmh = location.getSpeed() * 3.6f;
         tvSpeed.setText(String.format(Locale.getDefault(), "%.0f", speedKmh));
-
-        // O mapa atualiza-se sozinho graças a myLocationOverlay.enableFollowLocation()
-        // Mas se quisermos centrar manualmente, faríamos:
-        // GeoPoint userLocation = new GeoPoint(location.getLatitude(), location.getLongitude());
-        // mapController.animateTo(userLocation);
     }
-
-    // Os métodos setupRecordButton, startRecording, stopRecording e createSessionDirectory
-    // permanecem EXATAMENTE IGUAIS aos da versão do Google Maps.
-    // Pode simplesmente copiá-los da resposta anterior ou deixá-los como estão se já os tiver.
-
     private void setupRecordButton() {
         fabRecord.setOnClickListener(v -> {
             if (!isRecording) {
@@ -143,7 +132,7 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
                 fileHandler.startFileRecording(currentSessionDir);
                 videoHandler.startVideoRecording(currentSessionDir);
                 isRecording = true;
-                fabRecord.setImageResource(R.drawable.outline_autostop_24); // Mudar para ícone de parar
+                fabRecord.setImageResource(R.drawable.outline_autostop_24);
                 Toast.makeText(getContext(), "Gravação iniciada", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
                 Toast.makeText(getContext(), "Erro ao iniciar gravação", Toast.LENGTH_SHORT).show();
@@ -158,7 +147,7 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
         fabRecord.setImageResource(R.drawable.outline_autostop_24);
         Toast.makeText(getContext(), "Gravação finalizada", Toast.LENGTH_SHORT).show();
 
-        // Navegar para o DataFragment usando Safe Args
+        //Navegar para o DataFragment usando Safe Args
         if (currentSessionDir != null) {
             NavDirections action =
                     MapFragmentDirections.actionMapFragmentToDataFragment(currentSessionDir.getAbsolutePath());

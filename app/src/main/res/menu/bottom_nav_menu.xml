@@ -12,12 +12,7 @@
         android:title="Sensores" />
 
     <item
-        android:id="@+id/dataFragment"
-        android:icon="@drawable/outline_add_24"
-        android:title="Dados" />
-
-    <item
         android:id="@+id/settingsFragment"
-        android:icon="@drawable/outline_bolt_24"
+        android:icon="@drawable/btn_moreinfo"
         android:title="Definições" />
 </menu>

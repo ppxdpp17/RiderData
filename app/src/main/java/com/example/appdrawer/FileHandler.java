@@ -110,7 +110,7 @@ public class FileHandler {
 
         //Escreve metadados numa só célula
         String escapedMeta = introMetadados.replace("\"", "\"\"");
-        csvWriter.append("\"").append(escapedMeta).append("\"\n");
+        csvWriter.append("").append(escapedMeta).append("\n");
 
         //Header do CSV
         csvWriter.append("Sensor,Timestamp,Valor_X,Valor_Y,Valor_Z\n");

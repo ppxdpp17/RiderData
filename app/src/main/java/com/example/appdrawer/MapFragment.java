@@ -133,7 +133,6 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
                 videoHandler.startVideoRecording(currentSessionDir);
                 isRecording = true;
                 fabRecord.setImageResource(R.drawable.outline_autostop_24);
-                Toast.makeText(getContext(), "Gravação iniciada", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
                 Toast.makeText(getContext(), "Erro ao iniciar gravação", Toast.LENGTH_SHORT).show();
             }
@@ -145,7 +144,6 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
         videoHandler.stopVideoRecording();
         isRecording = false;
         fabRecord.setImageResource(R.drawable.outline_autostop_24);
-        Toast.makeText(getContext(), "Gravação finalizada", Toast.LENGTH_SHORT).show();
 
         //Navegar para o DataFragment usando Safe Args
         if (currentSessionDir != null) {

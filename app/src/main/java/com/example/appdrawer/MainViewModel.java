@@ -33,28 +33,44 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener {
+import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.location.Location;
+import android.os.Environment;
+import androidx.annotation.NonNull;
+import androidx.camera.view.PreviewView;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import java.io.File;
+
+public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
     private GPSHandler gpsHandler;
     private final FileHandler fileHandler;
     private VideoHandler videoHandler;
+    private final SensorHandler sensorHandler;
 
     //LiveData para o estado da gravação. O MapFragment vai observar isto.
     private final MutableLiveData<Boolean> _isRecording = new MutableLiveData<>(false);
     public final LiveData<Boolean> isRecording = _isRecording;
 
 
-    //LiveData para a localização
+    //LiveData para os dados dos sensores
     private final MutableLiveData<Location> _locationData = new MutableLiveData<>();
     public final LiveData<Location> locationData = _locationData;
+    private final MutableLiveData<float[]> _accelData = new MutableLiveData<>();
+    public final LiveData<float[]> accelData = _accelData;
+    private final MutableLiveData<float[]> _gyroData = new MutableLiveData<>();
+    public final LiveData<float[]> gyroData = _gyroData;
+    private final MutableLiveData<float[]> _ahrsData = new MutableLiveData<>();
+    public final LiveData<float[]> ahrsData = _ahrsData;
 
-
-    //LiveData para eventos de navegação. Usado para dizer ao MapFragment para navegar.
+    // LiveData para eventos
     private final MutableLiveData<String> _navigateToDataFragment = new MutableLiveData<>(null);
     public final LiveData<String> navigateToDataFragment = _navigateToDataFragment;
-
-
-    //LiveData para mostrar Toasts a partir do ViewModel
     private final MutableLiveData<String> _toastMessage = new MutableLiveData<>(null);
     public final LiveData<String> toastMessage = _toastMessage;
 
@@ -64,6 +80,40 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         super(application);
         fileHandler = FileHandler.getInstance(application);
         gpsHandler = new GPSHandler(application, fileHandler, this);
+        sensorHandler = new SensorHandler(application, fileHandler, this);
+    }
+
+    public void toggleAccelerometer(boolean enable) {
+        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+        editor.putBoolean("sensor_accel_enabled", enable).apply();
+        if (enable) {
+            int freq = getFrequency(SettingsFragment.KEY_ACCEL_FREQ);
+            sensorHandler.registerAccelerometer(freq);
+        } else {
+            sensorHandler.unregisterAccelerometer();
+        }
+    }
+
+    public void toggleGyroscope(boolean enable) {
+        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+        editor.putBoolean("sensor_gyro_enabled", enable).apply();
+        if (enable) {
+            int freq = getFrequency(SettingsFragment.KEY_GYRO_FREQ);
+            sensorHandler.registerGyroscope(freq);
+        } else {
+            sensorHandler.unregisterGyroscope();
+        }
+    }
+
+    public void toggleAhrs(boolean enable) {
+        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+        editor.putBoolean("sensor_ahrs_enabled", enable).apply();
+        if (enable) {
+            int freq = getFrequency(SettingsFragment.KEY_AHRS_FREQ);
+            sensorHandler.registerAhrs(freq);
+        } else {
+            sensorHandler.unregisterAhrs();
+        }
     }
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
@@ -190,6 +240,28 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     }
 
     @Override
-    public void onLocationUpdate(Location location) { _locationData.postValue(location); }
+    public void onLocationUpdate(Location location) {
+        _locationData.postValue(location);
+    }
 
+    @Override
+    public void onAccelerometerData(float x, float y, float z) {
+        _accelData.postValue(new float[]{x, y, z});
+    }
+
+    @Override
+    public void onGyroscopeData(float x, float y, float z) {
+        _gyroData.postValue(new float[]{x, y, z});
+    }
+
+    @Override
+    public void onAhrsData(float pitch, float roll, float yaw) {
+        _ahrsData.postValue(new float[]{pitch, roll, yaw});
+    }
+
+    //Método Auxiliar
+    private int getFrequency(String key) {
+        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        return (int) prefs.getFloat(key, 50.0f); //50Hz como padrão
+    }
 }

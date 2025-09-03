@@ -29,9 +29,23 @@ import java.util.List;
 import androidx.lifecycle.ViewModelProvider;
 import android.location.Location;
 
-public class SensorsFragment extends Fragment implements SensorHandler.SensorDataListener {
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import com.github.mikephil.charting.charts.LineChart;
 
-    //Partilha de dados do GPS
+public class SensorsFragment extends Fragment {
+
+    //Viewmodel
     private MainViewModel mainViewModel;
 
     //UI Components
@@ -52,7 +66,8 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
     private final DecimalFormat df = new DecimalFormat("#.###########"); //Casas decimais
-    private final DecimalFormat dfSpeed = new DecimalFormat("#.##");    //Casas decimais (específico para a velocidade
+    private final DecimalFormat dfSpeed = new DecimalFormat("#.##");    //Casas decimais (específico para a velocidade)
+    private long startTime = 0;
 
 
     @Override
@@ -64,51 +79,12 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        //Obter a instância partilhada do ViewModel
         mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
-
-        //Inicializar SharedPreferences
-        sharedPreferences = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
-
-        //Criar o FileHandler
-        FileHandler fileHandler = FileHandler.getInstance(requireContext());
-
-        //Inicializar o SensorHandler
-        sensorHandler = new SensorHandler(requireContext(), fileHandler, this);
 
         initViews(view);
         setupCharts();
         setupSwitchListeners();
-
-        //Atualizações de GPS
-        mainViewModel.getLocationData().observe(getViewLifecycleOwner(), location -> {
-            if (location != null) {
-                updateGpsUI(location);
-            }
-        });
-    }
-
-    //Método para atualizar a UI do GPS
-    private void updateGpsUI(Location location) {
-        float speedKmh = location.getSpeed() * 3.6f;
-        String text = "Lat: " + df.format(location.getLatitude()) +
-                "\nLon: " + df.format(location.getLongitude()) +
-                "\nVel: " + dfSpeed.format(speedKmh);
-        tvGpsData.setText(text);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        //Carregar as definições e registar os sensores necessários quando o ecrã fica visível
-        loadAndApplySettings();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        //Desregistar todos os sensores quando o ecrã não está visível
-        sensorHandler.unregisterAll();
+        loadSettingsAndObserveData();
     }
 
     private void initViews(View view) {
@@ -179,6 +155,27 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         chart.invalidate();
     }
 
+    private void loadSettingsAndObserveData() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+
+        // Carrega o estado dos switches e aplica-os
+        switchAccel.setChecked(prefs.getBoolean("sensor_accel_enabled", true));
+        switchGyro.setChecked(prefs.getBoolean("sensor_gyro_enabled", true));
+        switchAhrs.setChecked(prefs.getBoolean("sensor_ahrs_enabled", true));
+        switchGps.setChecked(prefs.getBoolean("sensor_gps_enabled", true));
+
+        // Diz ao ViewModel para ativar os sensores com base nas preferências
+        mainViewModel.toggleAccelerometer(switchAccel.isChecked());
+        mainViewModel.toggleGyroscope(switchGyro.isChecked());
+        mainViewModel.toggleAhrs(switchAhrs.isChecked());
+
+        // Começa a observar os dados vindos do ViewModel
+        mainViewModel.accelData.observe(getViewLifecycleOwner(), data -> updateAccelUI(data[0], data[1], data[2]));
+        mainViewModel.gyroData.observe(getViewLifecycleOwner(), data -> updateGyroUI(data[0], data[1], data[2]));
+        mainViewModel.ahrsData.observe(getViewLifecycleOwner(), data -> updateAhrsUI(data[0], data[1], data[2]));
+        mainViewModel.locationData.observe(getViewLifecycleOwner(), this::updateGpsUI);
+    }
+
     private LineDataSet createDataSet(String label, int color) {
         LineDataSet set = new LineDataSet(null, label);
         set.setColor(color);
@@ -188,167 +185,57 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         return set;
     }
 
-    private void loadAndApplySettings() {
-        //Carrega o estado guardado para os switches
-        switchAccel.setChecked(sharedPreferences.getBoolean("sensor_accel_enabled", true));
-        switchGyro.setChecked(sharedPreferences.getBoolean("sensor_gyro_enabled", true));
-        switchAhrs.setChecked(sharedPreferences.getBoolean("sensor_ahrs_enabled", true));
-        switchGps.setChecked(sharedPreferences.getBoolean("sensor_gps_enabled", true));
-
-        //Ler as frequências guardadas a partir do ecrã de Definições
-        //(Usa 50Hz como valor padrão se nada estiver guardado)
-        int accelFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_ACCEL_FREQ, 50.0f);
-        int gyroFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_GYRO_FREQ, 50.0f);
-        int ahrsFreq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_AHRS_FREQ, 50.0f);
-
-        //Registar os sensores (se estiverem ativos), passando a frequência lida
-        if (switchAccel.isChecked()) {
-            sensorHandler.registerAccelerometer(accelFreq);
-        }
-        if (switchGyro.isChecked()) {
-            sensorHandler.registerGyroscope(gyroFreq);
-        }
-        if (switchAhrs.isChecked()) {
-            sensorHandler.registerAhrs(ahrsFreq);
-        }
-
-        //Carregar o estado de visibilidade dos gráficos (padrão: visível)
-        boolean showAccel = sharedPreferences.getBoolean(KEY_SHOW_ACCEL_CHART, true);
-        checkShowAccelChart.setChecked(showAccel);
-        chartAccel.setVisibility(showAccel ? View.VISIBLE : View.GONE);
-
-        boolean showGyro = sharedPreferences.getBoolean(KEY_SHOW_GYRO_CHART, true);
-        checkShowGyroChart.setChecked(showGyro);
-        chartGyro.setVisibility(showGyro ? View.VISIBLE : View.GONE);
-
-        boolean showAhrs = sharedPreferences.getBoolean(KEY_SHOW_AHRS_CHART, true);
-        checkShowAhrsChart.setChecked(showAhrs);
-        chartAhrs.setVisibility(showAhrs ? View.VISIBLE : View.GONE);
-    }
-
     private void setupSwitchListeners() {
-        SharedPreferences.Editor editor = sharedPreferences.edit();
+        // Os listeners agora apenas dizem ao ViewModel o que fazer
+        switchAccel.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleAccelerometer(isChecked));
+        switchGyro.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleGyroscope(isChecked));
+        switchAhrs.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleAhrs(isChecked));
+        //switchGps.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleGps(isChecked));
 
-        switchAccel.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean("sensor_accel_enabled", isChecked).apply();
-            if (isChecked) {
-                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_ACCEL_FREQ, 50.0f);
-                sensorHandler.registerAccelerometer(freq);
-            } else {
-                sensorHandler.unregisterAccelerometer();
-            }
-        });
-
-        switchGyro.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean("sensor_gyro_enabled", isChecked).apply();
-            if (isChecked) {
-                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_GYRO_FREQ, 50.0f);
-                sensorHandler.registerGyroscope(freq);
-            } else {
-                sensorHandler.unregisterGyroscope();
-            }
-        });
-
-        switchAhrs.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean("sensor_ahrs_enabled", isChecked).apply();
-            if (isChecked) {
-                int freq = (int) sharedPreferences.getFloat(SettingsFragment.KEY_AHRS_FREQ, 50.0f);
-                sensorHandler.registerAhrs(freq);
-            } else {
-                sensorHandler.unregisterAhrs();
-            }
-        });
-
-        checkShowAccelChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_SHOW_ACCEL_CHART, isChecked).apply();
-            chartAccel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-        });
-
-        checkShowGyroChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_SHOW_GYRO_CHART, isChecked).apply();
-            chartGyro.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-        });
-
-        checkShowAhrsChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_SHOW_AHRS_CHART, isChecked).apply();
-            chartAhrs.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-        });
+        // O switch do GPS pode ser implementado da mesma forma (ex: mainViewModel.toggleGps(isChecked))
     }
 
-    private long startTimeAccel = 0;
-    private long startTimeGyro = 0;
-    private long startTimeAhrs = 0;
-
-    //Implementação dos métodos do callback. Aqui a UI é atualizada
-    @Override
-    public void onAccelerometerData(float x, float y, float z) {
-        if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> {
-                String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
-                tvAccelData.setText(text);
-
-                LineData data = chartAccel.getData();
-                if (data != null && data.getDataSetByIndex(0) != null) {
-                    if (startTimeAccel == 0) startTimeAccel = System.currentTimeMillis();
-                    float time = (System.currentTimeMillis() - startTimeAccel) / 1000.0f;
-
-                    data.addEntry(new Entry(time, x), 0); //0 = Accel X dataset
-                    data.addEntry(new Entry(time, y), 1); //1 = Accel Y dataset
-                    data.addEntry(new Entry(time, z), 2); //2 = Accel Z dataset
-                    data.notifyDataChanged();
-                    chartAccel.notifyDataSetChanged();
-                    chartAccel.setVisibleXRangeMaximum(10); //Mostra uma janela de 10 segundos
-                    chartAccel.moveViewToX(data.getEntryCount()); //Move o gráfico para a direita
-                }
-            });
-        }
+    private void updateAccelUI(float x, float y, float z) {
+        String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
+        tvAccelData.setText(text);
+        updateChart(chartAccel, x, y, z);
     }
 
-    @Override
-    public void onGyroscopeData(float x, float y, float z) {
-        if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> {
-                String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
-                tvGyroData.setText(text);
-
-                LineData data = chartGyro.getData();
-                if (data != null && data.getDataSetByIndex(0) != null) {
-                    if (startTimeGyro == 0) startTimeGyro = System.currentTimeMillis(); //Reinicia o tempo para este gráfico
-                    float time = (System.currentTimeMillis() - startTimeGyro) / 1000.0f;
-
-                    data.addEntry(new Entry(time, x), 0);
-                    data.addEntry(new Entry(time, y), 1);
-                    data.addEntry(new Entry(time, z), 2);
-                    data.notifyDataChanged();
-                    chartGyro.notifyDataSetChanged();
-                    chartGyro.setVisibleXRangeMaximum(10);
-                    chartGyro.moveViewToX(data.getEntryCount());
-                }
-            });
-        }
+    private void updateGyroUI(float x, float y, float z) {
+        String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
+        tvGyroData.setText(text);
+        updateChart(chartGyro, x, y, z);
     }
 
-    @Override
-    public void onAhrsData(float pitch, float roll, float yaw) {
-        if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> {
-                String text = "Pitch: " + df.format(pitch) + "\nRoll: " + df.format(roll) + "\nYaw: " + df.format(yaw);
-                tvAhrsData.setText(text);
+    private void updateAhrsUI(float pitch, float roll, float yaw) {
+        String text = "Pitch: " + df.format(pitch) + "\nRoll: " + df.format(roll) + "\nYaw: " + df.format(yaw);
+        tvAhrsData.setText(text);
+        updateChart(chartAhrs, pitch, roll, yaw);
+    }
 
-                LineData data = chartAhrs.getData();
-                if (data != null && data.getDataSetByIndex(0) != null) {
-                    if (startTimeAhrs == 0) startTimeAhrs = System.currentTimeMillis(); //Reinicia o tempo para este gráfico
-                    float time = (System.currentTimeMillis() - startTimeAhrs) / 1000.0f;
+    //Método para atualizar a UI do GPS
+    private void updateGpsUI(Location location) {
+        float speedKmh = location.getSpeed() * 3.6f;
+        String text = "Lat: " + df.format(location.getLatitude()) +
+                "\nLon: " + df.format(location.getLongitude()) +
+                "\nVel: " + dfSpeed.format(speedKmh);
+        tvGpsData.setText(text);
+    }
 
-                    data.addEntry(new Entry(time, pitch), 0);
-                    data.addEntry(new Entry(time, roll), 1);
-                    data.addEntry(new Entry(time, yaw), 2);
-                    data.notifyDataChanged();
-                    chartAhrs.notifyDataSetChanged();
-                    chartAhrs.setVisibleXRangeMaximum(10);
-                    chartAhrs.moveViewToX(data.getEntryCount());
-                }
-            });
+    private void updateChart(LineChart chart, float val1, float val2, float val3) {
+        LineData data = chart.getData();
+        if (data != null) {
+            if (startTime == 0) startTime = System.currentTimeMillis();
+            float time = (System.currentTimeMillis() - startTime) / 1000.0f;
+
+            data.addEntry(new Entry(time, val1), 0);
+            data.addEntry(new Entry(time, val2), 1);
+            data.addEntry(new Entry(time, val3), 2);
+
+            data.notifyDataChanged();
+            chart.notifyDataSetChanged();
+            chart.setVisibleXRangeMaximum(10);
+            chart.moveViewToX(data.getEntryCount());
         }
     }
 }

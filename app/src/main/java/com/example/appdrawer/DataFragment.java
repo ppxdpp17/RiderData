@@ -1,5 +1,7 @@
 package com.example.appdrawer;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -64,6 +66,12 @@ public class DataFragment extends Fragment {
 
         analyzeSessionData();
         setupButtons();
+
+        SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        boolean isAutoSend = prefs.getBoolean(SettingsFragment.KEY_AUTO_SEND, false);
+        if (isAutoSend) {
+            btnSend.performClick(); // Simula um clique no botão de enviar
+        }
     }
 
     //Análise dos dados obtidos durante a sessão
@@ -110,18 +118,37 @@ public class DataFragment extends Fragment {
 
     private void setupButtons() {
         btnDiscard.setOnClickListener(v -> {
-            deleteDirectory(sessionDir);
-            Toast.makeText(getContext(), "Sessão descartada", Toast.LENGTH_SHORT).show();
+            //Lê a preferência de armazenamento local
+            SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+            boolean isLocalSavingEnabled = prefs.getBoolean(SettingsFragment.KEY_LOCAL_STORAGE, true);
+
+            if (!isLocalSavingEnabled) {
+                deleteDirectory(sessionDir);
+                Toast.makeText(getContext(), "Sessão descartada", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(getContext(), "Sessão guardada localmente", Toast.LENGTH_SHORT).show();
+            }
+            //Volta ao mapa
             NavHostFragment.findNavController(this).popBackStack();
         });
 
         btnSend.setOnClickListener(v -> {
-            //Desativa o botão para evitar múltiplos cliques
             btnSend.setEnabled(false);
             btnSend.setText("A Enviar...");
-
             uploadSessionFiles();
         });
+    }
+
+    //Método a ser chamado quando o upload termina
+    private void onUploadComplete() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        boolean isLocalSavingEnabled = prefs.getBoolean(SettingsFragment.KEY_LOCAL_STORAGE, true);
+
+        if (!isLocalSavingEnabled) {
+            deleteDirectory(sessionDir);
+        }
+
+        NavHostFragment.findNavController(DataFragment.this).popBackStack();
     }
 
     //Método auxiliar para apagar uma diretoria recursivamente
@@ -175,22 +202,17 @@ public class DataFragment extends Fragment {
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
                     Toast.makeText(getContext(), "Ficheiros enviados com sucesso!", Toast.LENGTH_SHORT).show();
-
-                    // deleteDirectory(sessionDir); //Apagar a pasta depois do envio e voltar ao mapa
-
-                    NavHostFragment.findNavController(DataFragment.this).popBackStack();
+                    onUploadComplete(); // Chamar o novo método aqui
                 } else {
                     Toast.makeText(getContext(), "Erro no servidor: " + response.message(), Toast.LENGTH_SHORT).show();
+                    btnSend.setEnabled(true);
+                    btnSend.setText("Enviar para o Servidor");
                 }
-                //Reativa o botão
-                btnSend.setEnabled(true);
-                btnSend.setText("Enviar para o Servidor");
             }
 
             @Override
             public void onFailure(Call<ResponseBody> call, Throwable t) {
                 Toast.makeText(getContext(), "Falha na ligação: " + t.getMessage(), Toast.LENGTH_LONG).show();
-                //Reativa o botão
                 btnSend.setEnabled(true);
                 btnSend.setText("Enviar para o Servidor");
             }

@@ -68,10 +68,10 @@ public class SettingsFragment extends Fragment {
 
     //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
     private void loadSettings() {
-        //Frequências (com um valor padrão de 50Hz se nada estiver guardado)
-        sliderAccel.setValue(sharedPreferences.getFloat(KEY_ACCEL_FREQ, 50.0f));
-        sliderGyro.setValue(sharedPreferences.getFloat(KEY_GYRO_FREQ, 50.0f));
-        sliderAhrs.setValue(sharedPreferences.getFloat(KEY_AHRS_FREQ, 50.0f));
+        //Frequências (com um valor padrão de 100Hz se nada estiver guardado)
+        sliderAccel.setValue(sharedPreferences.getFloat(KEY_ACCEL_FREQ, 100.0f));
+        sliderGyro.setValue(sharedPreferences.getFloat(KEY_GYRO_FREQ, 100.0f));
+        sliderAhrs.setValue(sharedPreferences.getFloat(KEY_AHRS_FREQ, 100.0f));
 
         //Opções de armazenamento (local por default)
         switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));

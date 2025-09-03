@@ -1,6 +1,8 @@
 package com.example.appdrawer;
 
 import android.Manifest;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
@@ -35,22 +37,24 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class MapFragment extends Fragment implements GPSHandler.GPSDataListener {
+import androidx.lifecycle.ViewModelProvider;
 
-    // Map & UI
+public class MapFragment extends Fragment {
+
+    //Map & UI
     private MapView mapView;
     private IMapController mapController;
     private MyLocationNewOverlay myLocationOverlay;
     private TextView tvSpeed;
     private FloatingActionButton fabRecord;
     private PreviewView previewView;
+    private MainViewModel mainViewModel;
 
-    // Handlers
-    private GPSHandler gpsHandler;
+    //Handlers
     private VideoHandler videoHandler;
     private FileHandler fileHandler;
 
-    // State
+    //State
     private boolean isRecording = false;
     private File currentSessionDir;
 
@@ -63,6 +67,9 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        //Obter a instância partilhada do ViewModel
+        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+
         tvSpeed = view.findViewById(R.id.tvSpeed);
         fabRecord = view.findViewById(R.id.fab_record);
         previewView = view.findViewById(R.id.previewViewMap);
@@ -73,10 +80,16 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
 
         //Iniciar Handlers
         fileHandler = FileHandler.getInstance(requireContext());
-        gpsHandler = new GPSHandler(requireContext(), fileHandler, this);
         videoHandler = new VideoHandler(requireContext(), this, previewView);
 
         setupRecordButton();
+
+        //Mudanças na tela dos sensores
+        mainViewModel.getLocationData().observe(getViewLifecycleOwner(), location -> {
+            if (location != null) {
+                onLocationUpdate(location);
+            }
+        });
     }
 
     private void setupMap() {
@@ -99,17 +112,16 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
     public void onResume() {
         super.onResume();
         mapView.onResume(); //Essencial para o OSMDroid
-        gpsHandler.startLocationUpdates();
+        mainViewModel.startGpsUpdates(); //Inicia o GPS através do ViewModel
     }
 
     @Override
     public void onPause() {
         super.onPause();
         mapView.onPause(); //Essencial para o OSMDroid
-        gpsHandler.stopLocationUpdates();
+        mainViewModel.stopGpsUpdates(); // Para o GPS através do ViewModel
     }
 
-    @Override
     public void onLocationUpdate(Location location) {
         //Atualizar Velocidade
         float speedKmh = location.getSpeed() * 3.6f;
@@ -143,14 +155,23 @@ public class MapFragment extends Fragment implements GPSHandler.GPSDataListener 
         fileHandler.stopFileRecording();
         videoHandler.stopVideoRecording();
         isRecording = false;
-        fabRecord.setImageResource(R.drawable.outline_autostop_24);
+        fabRecord.setImageResource(R.drawable.outline_autostop_24); // ou o seu ícone de stop/play
 
-        //Navegar para o DataFragment usando Safe Args
         if (currentSessionDir != null) {
-            NavDirections action =
-                    MapFragmentDirections.actionMapFragmentToDataFragment(currentSessionDir.getAbsolutePath());
-            NavHostFragment.findNavController(this).navigate(action);
+            SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+            boolean isAutoSend = prefs.getBoolean(SettingsFragment.KEY_AUTO_SEND, false);
 
+            if (isAutoSend) {
+                // Se o envio é automático, não navegamos, apenas enviamos
+                // (Esta lógica de upload teria de ser copiada/movida para aqui também)
+                // Por simplicidade, por agora, vamos manter a navegação,
+                // e o DataFragment pode tratar do envio automático
+                // (Isto será visto na próxima resposta se quiser otimizar)
+            }
+
+            NavDirections action =
+                    (NavDirections) MapFragmentDirections.actionMapFragmentToDataFragment(currentSessionDir.getAbsolutePath());
+            NavHostFragment.findNavController(this).navigate(action);
         }
     }
 

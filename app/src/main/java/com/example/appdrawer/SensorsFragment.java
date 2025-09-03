@@ -26,7 +26,13 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import androidx.lifecycle.ViewModelProvider;
+import android.location.Location;
+
 public class SensorsFragment extends Fragment implements SensorHandler.SensorDataListener {
+
+    //Partilha de dados do GPS
+    private MainViewModel mainViewModel;
 
     //UI Components
     private TextView tvAccelData, tvGyroData, tvAhrsData, tvGpsData;
@@ -45,7 +51,9 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
     public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
-    private final DecimalFormat df = new DecimalFormat("#.###");
+    private final DecimalFormat df = new DecimalFormat("#.###########"); //Casas decimais
+    private final DecimalFormat dfSpeed = new DecimalFormat("#.##");    //Casas decimais (específico para a velocidade
+
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -55,6 +63,9 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        //Obter a instância partilhada do ViewModel
+        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
 
         //Inicializar SharedPreferences
         sharedPreferences = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
@@ -68,6 +79,22 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         initViews(view);
         setupCharts();
         setupSwitchListeners();
+
+        //Atualizações de GPS
+        mainViewModel.getLocationData().observe(getViewLifecycleOwner(), location -> {
+            if (location != null) {
+                updateGpsUI(location);
+            }
+        });
+    }
+
+    //Método para atualizar a UI do GPS
+    private void updateGpsUI(Location location) {
+        float speedKmh = location.getSpeed() * 3.6f;
+        String text = "Lat: " + df.format(location.getLatitude()) +
+                "\nLon: " + df.format(location.getLongitude()) +
+                "\nVel: " + dfSpeed.format(speedKmh);
+        tvGpsData.setText(text);
     }
 
     @Override

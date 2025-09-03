@@ -72,4 +72,8 @@ dependencies {
     //Dependências relativas ao servidor
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+
+    //Dependências para ligar o MapFragment ao SensorFragment
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
 }

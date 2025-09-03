@@ -36,6 +36,8 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import androidx.lifecycle.ViewModelProvider;
+
 public class MainActivity extends AppCompatActivity {
     private PermissionHandler permissionHandler;
     private SensorHandler sensorHandler;
@@ -43,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
     private FileHandler fileHandler;
     private VideoHandler videoHandler;
     private PreviewView previewView;
+    private MainViewModel mainViewModel;
+
 
     //Permissões necessárias
     private static final String[] REQUIRED_PERMISSIONS = new String[]{
@@ -56,6 +60,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        //Inicializa o viewmodel partilhado
+        mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
         //Configuração do OSMDroid
         Configuration.getInstance().load(getApplicationContext(),

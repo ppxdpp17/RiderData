@@ -129,21 +129,21 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
     }
 
     private void setupCharts() {
-        // Configuração do gráfico do Acelerómetro
+        //Configuração do gráfico do Acelerómetro
         setupSingleChart(chartAccel, "Acelerómetro",
                 createDataSet("Accel X", Color.RED),
                 createDataSet("Accel Y", Color.GREEN),
                 createDataSet("Accel Z", Color.BLUE)
         );
 
-        // Configuração do gráfico do Giroscópio
+        //Configuração do gráfico do Giroscópio
         setupSingleChart(chartGyro, "Giroscópio",
                 createDataSet("Gyro X", Color.RED),
                 createDataSet("Gyro Y", Color.GREEN),
                 createDataSet("Gyro Z", Color.BLUE)
         );
 
-        // Configuração do gráfico do AHRS
+        //Configuração do gráfico do AHRS
         setupSingleChart(chartAhrs, "AHRS",
                 createDataSet("Pitch", Color.RED),
                 createDataSet("Roll", Color.GREEN),
@@ -151,7 +151,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         );
     }
 
-    // Método auxiliar para configurar um único gráfico
+    //Método auxiliar para configurar um único gráfico
     private void setupSingleChart(LineChart chart, String descriptionText, LineDataSet... dataSets) {
         chart.setTouchEnabled(true);
         chart.setPinchZoom(true);
@@ -163,7 +163,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         chart.getAxisRight().setTextColor(Color.WHITE);
         chart.getXAxis().setTextColor(Color.WHITE);
         chart.getLegend().setTextColor(Color.WHITE);
-        chart.setBackgroundColor(Color.TRANSPARENT); // Fundo transparente para combinar com o card
+        chart.setBackgroundColor(Color.TRANSPARENT);
 
         List<ILineDataSet> iDataSets = new ArrayList<>();
         for (LineDataSet set : dataSets) {
@@ -224,8 +224,6 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
         boolean showAhrs = sharedPreferences.getBoolean(KEY_SHOW_AHRS_CHART, true);
         checkShowAhrsChart.setChecked(showAhrs);
         chartAhrs.setVisibility(showAhrs ? View.VISIBLE : View.GONE);
-
-        //Adicionar Lógica para o GPS aqui
     }
 
     private void setupSwitchListeners() {
@@ -260,10 +258,6 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
                 sensorHandler.unregisterAhrs();
             }
         });
-
-        // Listener para o switch do GPS
-
-
 
         checkShowAccelChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean(KEY_SHOW_ACCEL_CHART, isChecked).apply();
@@ -319,7 +313,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
 
                 LineData data = chartGyro.getData();
                 if (data != null && data.getDataSetByIndex(0) != null) {
-                    if (startTimeGyro == 0) startTimeGyro = System.currentTimeMillis(); // Re-inicia o tempo para este gráfico
+                    if (startTimeGyro == 0) startTimeGyro = System.currentTimeMillis(); //Reinicia o tempo para este gráfico
                     float time = (System.currentTimeMillis() - startTimeGyro) / 1000.0f;
 
                     data.addEntry(new Entry(time, x), 0);
@@ -343,7 +337,7 @@ public class SensorsFragment extends Fragment implements SensorHandler.SensorDat
 
                 LineData data = chartAhrs.getData();
                 if (data != null && data.getDataSetByIndex(0) != null) {
-                    if (startTimeAhrs == 0) startTimeAhrs = System.currentTimeMillis(); // Re-inicia o tempo para este gráfico
+                    if (startTimeAhrs == 0) startTimeAhrs = System.currentTimeMillis(); //Reinicia o tempo para este gráfico
                     float time = (System.currentTimeMillis() - startTimeAhrs) / 1000.0f;
 
                     data.addEntry(new Entry(time, pitch), 0);

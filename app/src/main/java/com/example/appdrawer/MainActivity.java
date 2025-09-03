@@ -97,49 +97,6 @@ public class MainActivity extends AppCompatActivity {
         if (!permissionHandler.arePermissionsGranted()) {
             permissionHandler.requestPermissions();
         }
-
-        /*
-        SharedPreferences prefs = getSharedPreferences("appPrefs", MODE_PRIVATE);
-        String sessionPath = prefs.getString("sessionDirPath", null);
-        File sessionDir;
-        if (sessionPath == null) {
-            //Raiz RiderData em DOCUMENTS
-            File root = new File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                    "RiderData"
-            );
-            if (!root.exists()) root.mkdirs();
-
-            //Nome com timestamp
-            String ts = new SimpleDateFormat("dd_MM_yyyy_HH_mm_ss", Locale.getDefault())
-                    .format(new Date());
-            sessionDir = new File(root, "Collection_" + ts);
-            sessionDir.mkdirs();
-
-            //Grava para as próximas execuções
-            prefs.edit()
-                    .putString("sessionDirPath", sessionDir.getAbsolutePath())
-                    .apply();
-        } else {
-            sessionDir = new File(sessionPath);
-        }
-
-        //Iniciar FileHandler com o diretório desta sessão
-        fileHandler = new FileHandler(this);
-
-
-        //Iniciar o FileHandler
-        fileHandler = new FileHandler(this);
-
-        //Iniciar o SensorHandler
-        sensorHandler.registerSensors();
-
-        // Iniciar o GPSHandler
-        gpsHandler.startLocationUpdates();
-
-        //Configurar o SurfaceView e o VideoHandler
-        videoHandler = new VideoHandler(this, this, previewView);
-         */
     }
 
     private File createSessionDirectory() {
@@ -181,9 +138,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        /*sensorHandler.unregisterSensors();
-        gpsHandler.stopLocationUpdates();
-        */
     }
 
     //Método a ser invocado quando temos o resultado do pedido das permissões

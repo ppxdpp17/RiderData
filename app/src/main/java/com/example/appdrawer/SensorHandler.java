@@ -36,7 +36,7 @@ public class SensorHandler implements SensorEventListener {
     //Métodos para registar/unregister sensores individualmente
     public void registerAccelerometer(int frequencyHz) {
         if (accelerometer != null) {
-            // Converte a frequência (Hz) para o período em microssegundos
+            //Converte a frequência (Hz) para o período em microssegundos
             int samplingPeriodUs = 1000000 / frequencyHz;
             sensorManager.registerListener(this, accelerometer, samplingPeriodUs);
         }

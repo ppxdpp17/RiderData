@@ -29,6 +29,9 @@ import retrofit2.Response;
 import java.io.File;
 import java.util.Locale;
 
+import androidx.lifecycle.ViewModelProvider;
+
+
 public class DataFragment extends Fragment {
 
     private String sessionPath;
@@ -36,6 +39,8 @@ public class DataFragment extends Fragment {
     private TextView tvSessionSummary;
     private Button btnSend, btnDiscard;
     private CheckBox checkSendVideo, checkSendCsv;
+    private MainViewModel mainViewModel;
+
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -57,6 +62,8 @@ public class DataFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+
         //Conexão com o UI
         tvSessionSummary = view.findViewById(R.id.tvSessionSummary);
         btnSend = view.findViewById(R.id.btnSend);
@@ -66,12 +73,6 @@ public class DataFragment extends Fragment {
 
         analyzeSessionData();
         setupButtons();
-
-        SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
-        boolean isAutoSend = prefs.getBoolean(SettingsFragment.KEY_AUTO_SEND, false);
-        if (isAutoSend) {
-            btnSend.performClick(); // Simula um clique no botão de enviar
-        }
     }
 
     //Análise dos dados obtidos durante a sessão
@@ -118,24 +119,22 @@ public class DataFragment extends Fragment {
 
     private void setupButtons() {
         btnDiscard.setOnClickListener(v -> {
-            //Lê a preferência de armazenamento local
             SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
             boolean isLocalSavingEnabled = prefs.getBoolean(SettingsFragment.KEY_LOCAL_STORAGE, true);
-
             if (!isLocalSavingEnabled) {
                 deleteDirectory(sessionDir);
                 Toast.makeText(getContext(), "Sessão descartada", Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(getContext(), "Sessão guardada localmente", Toast.LENGTH_SHORT).show();
             }
-            //Volta ao mapa
             NavHostFragment.findNavController(this).popBackStack();
         });
 
         btnSend.setOnClickListener(v -> {
-            btnSend.setEnabled(false);
-            btnSend.setText("A Enviar...");
-            uploadSessionFiles();
+            //Apenas diz ao ViewModel para fazer o upload
+            mainViewModel.uploadSessionFiles(sessionDir, checkSendCsv.isChecked(), checkSendVideo.isChecked());
+
+            NavHostFragment.findNavController(this).popBackStack();
         });
     }
 
@@ -167,55 +166,5 @@ public class DataFragment extends Fragment {
         } else {
             return false;
         }
-    }
-
-    private void uploadSessionFiles() {
-        List<MultipartBody.Part> filesToUpload = new ArrayList<>();
-
-        //Itera sobre os ficheiros na pasta da sessão
-        for (File file : sessionDir.listFiles()) {
-            //Verifica se o ficheiro deve ser enviado com base nos checkboxes
-            boolean shouldSend = (file.getName().endsWith(".mp4") && checkSendVideo.isChecked()) ||
-                    (file.getName().endsWith(".csv") && checkSendCsv.isChecked());
-
-            if (shouldSend) {
-                //Cria o corpo do pedido para o ficheiro
-                RequestBody requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
-                MultipartBody.Part body = MultipartBody.Part.createFormData("files", file.getName(), requestFile);
-                filesToUpload.add(body);
-            }
-        }
-
-        if (filesToUpload.isEmpty()) {
-            Toast.makeText(getContext(), "Nenhum ficheiro selecionado para envio.", Toast.LENGTH_SHORT).show();
-            btnSend.setEnabled(true);
-            btnSend.setText("Enviar para o Servidor");
-            return;
-        }
-
-        //Faz a chamada à API
-        ApiService apiService = RetrofitClient.getApiService();
-        Call<ResponseBody> call = apiService.uploadFiles(filesToUpload);
-
-        call.enqueue(new Callback<ResponseBody>() {
-            @Override
-            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(getContext(), "Ficheiros enviados com sucesso!", Toast.LENGTH_SHORT).show();
-                    onUploadComplete(); // Chamar o novo método aqui
-                } else {
-                    Toast.makeText(getContext(), "Erro no servidor: " + response.message(), Toast.LENGTH_SHORT).show();
-                    btnSend.setEnabled(true);
-                    btnSend.setText("Enviar para o Servidor");
-                }
-            }
-
-            @Override
-            public void onFailure(Call<ResponseBody> call, Throwable t) {
-                Toast.makeText(getContext(), "Falha na ligação: " + t.getMessage(), Toast.LENGTH_LONG).show();
-                btnSend.setEnabled(true);
-                btnSend.setText("Enviar para o Servidor");
-            }
-        });
     }
 }

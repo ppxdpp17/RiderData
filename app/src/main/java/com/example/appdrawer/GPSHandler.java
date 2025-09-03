@@ -32,7 +32,7 @@ public class GPSHandler implements LocationListener {
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500, 1, this); // Atualiza a cada 500ms ou 1 metro
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500, 1, this); //Atualiza a cada 500ms ou 1 metro
     }
 
     public void stopLocationUpdates() {

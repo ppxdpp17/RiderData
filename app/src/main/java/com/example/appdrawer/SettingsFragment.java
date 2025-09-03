@@ -27,6 +27,9 @@ public class SettingsFragment extends Fragment {
     public static final String KEY_BURACO = "buraco";
     public static final String KEY_AGRESsiva = "agressiva";
     public static final String KEY_LOMBA = "lomba";
+    public static final String KEY_SHOW_ACCEL_CHART = "show_accel_chart";
+    public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
+    public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
 
     private SharedPreferences sharedPreferences;

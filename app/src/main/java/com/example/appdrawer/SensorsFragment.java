@@ -54,16 +54,12 @@ public class SensorsFragment extends Fragment {
     private LineChart chartAccel, chartGyro, chartAhrs;
     private CheckBox checkShowAccelChart, checkShowGyroChart, checkShowAhrsChart;
 
+
     //Logic Handlers
     private SensorHandler sensorHandler;
 
     //Iniciar aqui o FileHandler e GPSHandler
     private SharedPreferences sharedPreferences;
-
-    //Chaves para os gráficos
-    public static final String KEY_SHOW_ACCEL_CHART = "show_accel_chart";
-    public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
-    public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
     private final DecimalFormat df = new DecimalFormat("#.###########"); //Casas decimais
     private final DecimalFormat dfSpeed = new DecimalFormat("#.##");    //Casas decimais (específico para a velocidade)
@@ -174,6 +170,19 @@ public class SensorsFragment extends Fragment {
         mainViewModel.gyroData.observe(getViewLifecycleOwner(), data -> updateGyroUI(data[0], data[1], data[2]));
         mainViewModel.ahrsData.observe(getViewLifecycleOwner(), data -> updateAhrsUI(data[0], data[1], data[2]));
         mainViewModel.locationData.observe(getViewLifecycleOwner(), this::updateGpsUI);
+
+
+        boolean showAccel = prefs.getBoolean(SettingsFragment.KEY_SHOW_ACCEL_CHART, true);
+        checkShowAccelChart.setChecked(showAccel);
+        chartAccel.setVisibility(showAccel ? View.VISIBLE : View.GONE);
+
+        boolean showGyro = prefs.getBoolean(SettingsFragment.KEY_SHOW_GYRO_CHART, true);
+        checkShowGyroChart.setChecked(showGyro);
+        chartGyro.setVisibility(showGyro ? View.VISIBLE : View.GONE);
+
+        boolean showAhrs = prefs.getBoolean(SettingsFragment.KEY_SHOW_AHRS_CHART, true);
+        checkShowAhrsChart.setChecked(showAhrs);
+        chartAhrs.setVisibility(showAhrs ? View.VISIBLE : View.GONE);
     }
 
     private LineDataSet createDataSet(String label, int color) {
@@ -192,8 +201,23 @@ public class SensorsFragment extends Fragment {
         switchAhrs.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleAhrs(isChecked));
         //switchGps.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleGps(isChecked));
 
-        // O switch do GPS pode ser implementado da mesma forma (ex: mainViewModel.toggleGps(isChecked))
-    }
+        SharedPreferences.Editor editor = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+
+        // Adicione estes listeners para os checkboxes de visibilidade
+        checkShowAccelChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(SettingsFragment.KEY_SHOW_ACCEL_CHART, isChecked).apply();
+            chartAccel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+
+        checkShowGyroChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(SettingsFragment.KEY_SHOW_GYRO_CHART, isChecked).apply();
+            chartGyro.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+
+        checkShowAhrsChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            editor.putBoolean(SettingsFragment.KEY_SHOW_AHRS_CHART, isChecked).apply();
+            chartAhrs.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });    }
 
     private void updateAccelUI(float x, float y, float z) {
         String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);

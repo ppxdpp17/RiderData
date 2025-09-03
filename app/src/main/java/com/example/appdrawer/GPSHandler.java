@@ -49,7 +49,7 @@ public class GPSHandler implements LocationListener {
 
         if (fileHandler != null && fileHandler.isRecording()) {
             float speedKmh = location.getSpeed() * 3.6f;
-            String line = String.format(Locale.getDefault(), "GPS,%d,%.6f,%.6f,%.2f\n",
+            String line = String.format(Locale.getDefault(), "GPS,%d,%.8f,%.8f,%.2f\n",
                     System.currentTimeMillis(),
                     location.getLatitude(),
                     location.getLongitude(),

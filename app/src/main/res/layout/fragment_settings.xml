@@ -33,9 +33,10 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
                 android:padding="16dp">
 
                 <TextView
@@ -49,69 +50,48 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
-                    android:id="@+id/labelAccel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Acelerómetro:"
-                    android:textColor="@color/white"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvFrequenciesTitle" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/sliderAccel"
-                    android:layout_width="0dp"
+                    android:textColor="@color/white" />
+                <Spinner
+                    android:id="@+id/spinnerAccel"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:valueFrom="1"
-                    android:valueTo="500"
-                    android:stepSize="1"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/labelAccel" />
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="@color/white"
+                    style="@style/Widget.AppCompat.Spinner.DropDown" />
 
                 <TextView
-                    android:id="@+id/labelGyro"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Giroscópio:"
-                    android:textColor="@color/white"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/sliderAccel" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/sliderGyro"
-                    android:layout_width="0dp"
+                    android:textColor="@color/white" />
+                <Spinner
+                    android:id="@+id/spinnerGyro"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:valueFrom="1"
-                    android:valueTo="500"
-                    android:stepSize="1"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/labelGyro" />
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="@color/white"
+                    style="@style/Widget.AppCompat.Spinner.DropDown" />
 
                 <TextView
-                    android:id="@+id/labelAhrs"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="AHRS:"
-                    android:textColor="@color/white"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/sliderGyro" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/sliderAhrs"
-                    android:layout_width="0dp"
+                    android:textColor="@color/white" />
+                <Spinner
+                    android:id="@+id/spinnerAhrs"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:valueFrom="1"
-                    android:valueTo="500"
-                    android:stepSize="1"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/labelAhrs" />
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="@color/white"
+                    style="@style/Widget.AppCompat.Spinner.DropDown" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout

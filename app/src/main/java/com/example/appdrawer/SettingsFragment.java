@@ -6,7 +6,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.Spinner;
+
+import android.hardware.SensorManager;
+
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -35,7 +41,7 @@ public class SettingsFragment extends Fragment {
     private SharedPreferences sharedPreferences;
 
     //Componentes da UI
-    private Slider sliderAccel, sliderGyro, sliderAhrs;
+    private Spinner spinnerAccel, spinnerGyro, spinnerAhrs;
     private SwitchMaterial switchLocal, switchServer;
     private CheckBox checkBuraco, checkAgressiva, checkLomba;
 
@@ -53,15 +59,16 @@ public class SettingsFragment extends Fragment {
         sharedPreferences = requireActivity().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
         initViews(view);
+        setupSpinners();
         loadSettings();
         setupListeners();
     }
 
     //Método para ligar as variáveis aos componentes do XML
     private void initViews(View view) {
-        sliderAccel = view.findViewById(R.id.sliderAccel);
-        sliderGyro = view.findViewById(R.id.sliderGyro);
-        sliderAhrs = view.findViewById(R.id.sliderAhrs);
+        spinnerAccel = view.findViewById(R.id.spinnerAccel);
+        spinnerGyro = view.findViewById(R.id.spinnerGyro);
+        spinnerAhrs = view.findViewById(R.id.spinnerAhrs);
         switchLocal = view.findViewById(R.id.switchLocal);
         switchServer = view.findViewById(R.id.switchServer);
         checkBuraco = view.findViewById(R.id.checkBuraco);
@@ -72,9 +79,9 @@ public class SettingsFragment extends Fragment {
     //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
     private void loadSettings() {
         //Frequências (com um valor padrão de 100Hz se nada estiver guardado)
-        sliderAccel.setValue(sharedPreferences.getFloat(KEY_ACCEL_FREQ, 100.0f));
-        sliderGyro.setValue(sharedPreferences.getFloat(KEY_GYRO_FREQ, 100.0f));
-        sliderAhrs.setValue(sharedPreferences.getFloat(KEY_AHRS_FREQ, 100.0f));
+        spinnerAccel.setSelection(getSelectionForDelay(sharedPreferences.getInt(KEY_ACCEL_FREQ, SensorManager.SENSOR_DELAY_FASTEST)));
+        spinnerGyro.setSelection(getSelectionForDelay(sharedPreferences.getInt(KEY_GYRO_FREQ, SensorManager.SENSOR_DELAY_FASTEST)));
+        spinnerAhrs.setSelection(getSelectionForDelay(sharedPreferences.getInt(KEY_AHRS_FREQ, SensorManager.SENSOR_DELAY_GAME)));
 
         //Opções de armazenamento (local por default)
         switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
@@ -87,20 +94,33 @@ public class SettingsFragment extends Fragment {
 
     }
 
+    private void setupSpinners() {
+        // Cria um adaptador com as opções do strings.xml
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                requireContext(),
+                R.array.sampling_rate_options,
+                android.R.layout.simple_spinner_item
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+
+        // Aplica o adaptador a todos os spinners
+        spinnerAccel.setAdapter(adapter);
+        spinnerGyro.setAdapter(adapter);
+        spinnerAhrs.setAdapter(adapter);
+    }
+
     //Método para configurar os listeners que guardam as alterações
     private void setupListeners() {
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
-        sliderAccel.addOnChangeListener((slider, value, fromUser) -> {
-            editor.putFloat(KEY_ACCEL_FREQ, value).apply();
-        });
 
-        sliderGyro.addOnChangeListener((slider, value, fromUser) -> {
-            editor.putFloat(KEY_GYRO_FREQ, value).apply();
-        });
-
-        sliderAhrs.addOnChangeListener((slider, value, fromUser) -> {
-            editor.putFloat(KEY_AHRS_FREQ, value).apply();
+        spinnerAccel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                editor.putInt(KEY_ACCEL_FREQ, getDelayForSelection(position)).apply();
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
         switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -124,5 +144,24 @@ public class SettingsFragment extends Fragment {
             editor.putBoolean(KEY_LOMBA, isChecked).apply();
         });
 
+    }
+
+    //Métodos auxiliares para mapear posição <-> constante
+    private int getDelayForSelection(int position) {
+        switch (position) {
+            case 0: return SensorManager.SENSOR_DELAY_NORMAL;
+            case 1: return SensorManager.SENSOR_DELAY_UI;
+            case 2: return SensorManager.SENSOR_DELAY_GAME;
+            case 3: default: return SensorManager.SENSOR_DELAY_FASTEST;
+        }
+    }
+
+    private int getSelectionForDelay(int delay) {
+        switch (delay) {
+            case SensorManager.SENSOR_DELAY_NORMAL: return 0;
+            case SensorManager.SENSOR_DELAY_UI: return 1;
+            case SensorManager.SENSOR_DELAY_GAME: return 2;
+            case SensorManager.SENSOR_DELAY_FASTEST: default: return 3;
+        }
     }
 }

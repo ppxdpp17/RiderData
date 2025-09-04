@@ -1,6 +1,7 @@
 package com.example.appdrawer;
 
 import android.app.Application;
+import android.hardware.SensorManager;
 import android.location.Location;
 
 import androidx.annotation.NonNull;
@@ -290,6 +291,6 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     //Método Auxiliar
     private int getFrequency(String key) {
         SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
-        return (int) prefs.getFloat(key, 50.0f); //50Hz como padrão
+        return (int) prefs.getFloat(key, SensorManager.SENSOR_DELAY_GAME);
     }
 }

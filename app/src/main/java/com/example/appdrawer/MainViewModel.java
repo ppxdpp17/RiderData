@@ -38,6 +38,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 import androidx.camera.view.PreviewView;
 import androidx.lifecycle.AndroidViewModel;
@@ -136,18 +139,29 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     public void stopRecording() {
         fileHandler.stopFileRecording();
-        if (videoHandler != null) videoHandler.stopVideoRecording();
-        _isRecording.setValue(false); //Atualiza o LiveData
+        if (videoHandler != null) {
+            videoHandler.stopVideoRecording();
+        }
+        _isRecording.setValue(false);
+        _toastMessage.setValue("Gravação finalizada");
 
+        // CRIA UM ATRASO de 1 segundo (1000ms) antes de executar o código seguinte.
+        // Isto dá tempo para os ficheiros serem finalizados no disco.
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            handleRecordingFinished();
+        }, 1000); // 1 segundo de atraso
+    }
+
+    // Este novo método contém a lógica que será executada APÓS o atraso
+    private void handleRecordingFinished() {
         if (currentSessionDir != null) {
             SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
             boolean isAutoSend = prefs.getBoolean(SettingsFragment.KEY_AUTO_SEND, false);
 
             if (isAutoSend) {
-                //Se o envio é automático, envia diretamente
-                uploadSessionFiles(currentSessionDir, true, true); //Envia CSV e Vídeo por defeito
+                uploadSessionFiles(currentSessionDir, true, true);
             } else {
-                //Se não, envia um evento para o MapFragment navegar
+                // Se o envio não for automático, navega para o ecrã de dados
                 _navigateToDataFragment.setValue(currentSessionDir.getAbsolutePath());
             }
         }

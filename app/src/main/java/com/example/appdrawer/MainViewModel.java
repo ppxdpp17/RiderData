@@ -79,6 +79,13 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     private File currentSessionDir;
 
+    //Variáveis para controlar o upload para o servidor
+    private final MutableLiveData<Boolean> _isUploading = new MutableLiveData<>(false);
+    public final LiveData<Boolean> isUploading = _isUploading;
+
+    private final MutableLiveData<Boolean> _uploadFinished = new MutableLiveData<>(false);
+    public final LiveData<Boolean> uploadFinished = _uploadFinished;
+
     public MainViewModel(@NonNull Application application) {
         super(application);
         fileHandler = FileHandler.getInstance(application);
@@ -143,7 +150,6 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             videoHandler.stopVideoRecording();
         }
         _isRecording.setValue(false);
-        _toastMessage.setValue("Gravação finalizada");
 
         // CRIA UM ATRASO de 1 segundo (1000ms) antes de executar o código seguinte.
         // Isto dá tempo para os ficheiros serem finalizados no disco.
@@ -168,6 +174,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     }
 
     public void uploadSessionFiles(File sessionDir, boolean sendCsv, boolean sendVideo) {
+        _isUploading.setValue(true);
+
         List<MultipartBody.Part> filesToUpload = new ArrayList<>();
 
         for (File file : sessionDir.listFiles()) {
@@ -200,14 +208,17 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
                     if (!isLocalSavingEnabled) {
                         deleteDirectory(sessionDir);
                     }
+                    _uploadFinished.setValue(true);
                 } else {
                     _toastMessage.setValue("Erro no servidor: " + response.message());
                 }
+                _isUploading.setValue(false);
             }
 
             @Override
             public void onFailure(Call<ResponseBody> call, Throwable t) {
                 _toastMessage.setValue("Falha na ligação: " + t.getMessage());
+                _isUploading.setValue(false);
             }
         });
     }
@@ -240,6 +251,9 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         if (dir != null) dir.delete();
     }
 
+    public void onUploadNavigationComplete() {
+        _uploadFinished.setValue(false); // Reseta o evento
+    }
 
     public LiveData<Location> getLocationData() {
         return locationData;

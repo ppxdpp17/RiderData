@@ -73,6 +73,7 @@ public class DataFragment extends Fragment {
 
         analyzeSessionData();
         setupButtons();
+        setupObservers();
     }
 
     //Análise dos dados obtidos durante a sessão
@@ -131,10 +132,40 @@ public class DataFragment extends Fragment {
         });
 
         btnSend.setOnClickListener(v -> {
-            //Apenas diz ao ViewModel para fazer o upload
             mainViewModel.uploadSessionFiles(sessionDir, checkSendCsv.isChecked(), checkSendVideo.isChecked());
+        });
+    }
 
-            NavHostFragment.findNavController(this).popBackStack();
+    private void setupObservers() {
+        // Observa o estado de "a enviar..."
+        mainViewModel.isUploading.observe(getViewLifecycleOwner(), isUploading -> {
+            if (isUploading) {
+                btnSend.setEnabled(false);
+                btnDiscard.setEnabled(false);
+                btnSend.setText("A Enviar...");
+            } else {
+                btnSend.setEnabled(true);
+                btnDiscard.setEnabled(true);
+                btnSend.setText("Enviar para o Servidor");
+            }
+        });
+
+        // Observa o evento de "upload terminado com sucesso"
+        mainViewModel.uploadFinished.observe(getViewLifecycleOwner(), hasFinished -> {
+            if (hasFinished) {
+                // SÓ NAVEGAMOS AQUI!
+                NavHostFragment.findNavController(this).popBackStack();
+                // Avisamos o ViewModel que a navegação foi tratada
+                mainViewModel.onUploadNavigationComplete();
+            }
+        });
+
+        // (Opcional, mas boa prática) Observar o Toast a partir do ViewModel para centralizar as mensagens
+        mainViewModel.toastMessage.observe(getViewLifecycleOwner(), message -> {
+            if (message != null) {
+                Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+                mainViewModel.onToastMessageShown();
+            }
         });
     }
 

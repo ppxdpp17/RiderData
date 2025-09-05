@@ -291,6 +291,6 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     //Método Auxiliar
     private int getFrequency(String key) {
         SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
-        return (int) prefs.getFloat(key, SensorManager.SENSOR_DELAY_GAME);
+        return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
     }
 }

@@ -79,8 +79,8 @@ public class SensorsFragment extends Fragment {
 
         initViews(view);
         setupCharts();
-        setupSwitchListeners();
         loadSettingsAndObserveData();
+        setupSwitchListeners();
     }
 
     private void initViews(View view) {

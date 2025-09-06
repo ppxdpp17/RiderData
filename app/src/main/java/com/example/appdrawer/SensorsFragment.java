@@ -66,6 +66,10 @@ public class SensorsFragment extends Fragment {
     private long startTime = 0;
 
 
+    //Throttling
+    private long lastUiUpdateTime = 0;
+    private static final long UI_UPDATE_INTERVAL_MS = 50; // 50ms = 20 atualizações por segundo
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_sensors, container, false);
@@ -222,6 +226,7 @@ public class SensorsFragment extends Fragment {
     private void updateAccelUI(float x, float y, float z) {
         String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
         tvAccelData.setText(text);
+        // O gráfico só é atualizado se tiver passado tempo suficiente
         updateChart(chartAccel, x, y, z);
     }
 
@@ -247,10 +252,19 @@ public class SensorsFragment extends Fragment {
     }
 
     private void updateChart(LineChart chart, float val1, float val2, float val3) {
+        long now = System.currentTimeMillis();
+        // Apenas atualiza o gráfico se já passaram 50ms desde a última atualização
+        if (now - lastUiUpdateTime < UI_UPDATE_INTERVAL_MS) {
+            return; // Sai do método sem fazer nada
+        }
+        lastUiUpdateTime = now; // Atualiza o timestamp da última atualização
+
         LineData data = chart.getData();
         if (data != null) {
-            if (startTime == 0) startTime = System.currentTimeMillis();
-            float time = (System.currentTimeMillis() - startTime) / 1000.0f;
+            // O timestamp dos dados (eixo X) continua a ser o real
+            long dataTimestamp = (chart.getData().getEntryCount() == 0) ? 0 : System.currentTimeMillis();
+            if (startTime == 0) startTime = dataTimestamp;
+            float time = (dataTimestamp - startTime) / 1000.0f;
 
             data.addEntry(new Entry(time, val1), 0);
             data.addEntry(new Entry(time, val2), 1);

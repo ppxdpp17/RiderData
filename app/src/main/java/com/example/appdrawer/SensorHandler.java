@@ -23,8 +23,6 @@ public class SensorHandler{
     private final FileHandler fileHandler;
     private final SensorDataListener listener;
 
-    private final HandlerThread sensorThread;
-    private final Handler sensorHandler;
 
 
     //Construtor atualizado: já não recebe UIHandler, mas sim o listener
@@ -83,12 +81,6 @@ public class SensorHandler{
         sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         this.fileHandler = fileHandler;
         this.listener = listener;
-
-        sensorThread = new HandlerThread("SensorThread", Thread.NORM_PRIORITY);
-        sensorThread.start();
-        // O Handler vai usar a thread que acabámos de criar
-        this.sensorHandler = new Handler(sensorThread.getLooper());
-
         if (sensorManager != null) {
             accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
             gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
@@ -99,7 +91,7 @@ public class SensorHandler{
     //Métodos para registar/unregister sensores individualmente
     public void registerAccelerometer(int sensorDelay) {
         if (accelerometer != null) {
-            sensorManager.registerListener(accelListener, accelerometer, sensorDelay, this.sensorHandler);
+            sensorManager.registerListener(accelListener, accelerometer, sensorDelay);
         }
     }
     public void unregisterAccelerometer() {
@@ -108,7 +100,7 @@ public class SensorHandler{
 
     public void registerGyroscope(int sensorDelay) {
         if (gyroscope != null) {
-            sensorManager.registerListener(gyroListener, gyroscope, sensorDelay, this.sensorHandler);
+            sensorManager.registerListener(gyroListener, gyroscope, sensorDelay);
         }
     }
     public void unregisterGyroscope() {
@@ -117,17 +109,11 @@ public class SensorHandler{
 
     public void registerAhrs(int sensorDelay) {
         if (rotationVector != null) {
-            sensorManager.registerListener(ahrsListener, rotationVector, sensorDelay, this.sensorHandler);
+            sensorManager.registerListener(ahrsListener, rotationVector, sensorDelay);
         }
     }
     public void unregisterAhrs() {
         if (rotationVector != null) sensorManager.unregisterListener(ahrsListener);
-    }
-
-    public void quit() {
-        if (sensorThread != null) {
-            sensorThread.quitSafely();
-        }
     }
 
     public void unregisterAll() {

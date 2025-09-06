@@ -95,13 +95,13 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         gpsHandler = new GPSHandler(application, fileHandler, this);
         sensorHandler = new SensorHandler(application, fileHandler, this);
     }
-    // Controlo dos Sensores
+
     public void toggleAccelerometer(boolean enable) {
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_accel_enabled", enable).apply();
         if (enable) {
-            int delay = getSensorDelay(SettingsFragment.KEY_ACCEL_FREQ);
-            sensorHandler.registerAccelerometer(delay);
+            // Usa a constante diretamente
+            sensorHandler.registerAccelerometer(SensorManager.SENSOR_DELAY_FASTEST);
         } else {
             sensorHandler.unregisterAccelerometer();
         }
@@ -111,8 +111,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_gyro_enabled", enable).apply();
         if (enable) {
-            int delay = getSensorDelay(SettingsFragment.KEY_GYRO_FREQ);
-            sensorHandler.registerGyroscope(delay);
+            // Usa a constante diretamente
+            sensorHandler.registerGyroscope(SensorManager.SENSOR_DELAY_FASTEST);
         } else {
             sensorHandler.unregisterGyroscope();
         }
@@ -122,17 +122,13 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_ahrs_enabled", enable).apply();
         if (enable) {
-            int delay = getSensorDelay(SettingsFragment.KEY_AHRS_FREQ);
-            sensorHandler.registerAhrs(delay);
+            // Usa a constante diretamente
+            sensorHandler.registerAhrs(SensorManager.SENSOR_DELAY_FASTEST);
         } else {
             sensorHandler.unregisterAhrs();
         }
     }
 
-    private int getSensorDelay(String key) {
-        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
-        return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
-    }
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
     public void setupVideoHandler(LifecycleOwner owner, PreviewView previewView) {
@@ -267,14 +263,5 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     private int getFrequency(String key) {
         SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
-    }
-
-    @Override
-    protected void onCleared() {
-        super.onCleared();
-        // Garante que os sensores são desregistados e a thread é parada
-        // para evitar memory leaks.
-        sensorHandler.unregisterAll();
-        sensorHandler.quit();
     }
 }

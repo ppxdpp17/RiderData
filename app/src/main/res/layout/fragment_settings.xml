@@ -23,7 +23,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.card.MaterialCardView
+       <!-- <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFrequencies"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -92,7 +92,7 @@
                     style="@style/Widget.AppCompat.Spinner.DropDown" />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </com.google.android.material.card.MaterialCardView> -->
 
         <LinearLayout
             android:layout_width="0dp"
@@ -101,7 +101,7 @@
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/cardFrequencies">
+            app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"

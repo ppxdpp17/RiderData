@@ -52,10 +52,10 @@ import java.io.File;
 
 public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
-    private GPSHandler gpsHandler;
+    private final GPSHandler gpsHandler;
     private final FileHandler fileHandler;
-    private VideoHandler videoHandler;
     private final SensorHandler sensorHandler;
+    private VideoHandler videoHandler;
 
     //LiveData para o estado da gravação. O MapFragment vai observar isto.
     private final MutableLiveData<Boolean> _isRecording = new MutableLiveData<>(false);
@@ -78,28 +78,30 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     private final MutableLiveData<String> _toastMessage = new MutableLiveData<>(null);
     public final LiveData<String> toastMessage = _toastMessage;
 
-    private File currentSessionDir;
-
     //Variáveis para controlar o upload para o servidor
     private final MutableLiveData<Boolean> _isUploading = new MutableLiveData<>(false);
     public final LiveData<Boolean> isUploading = _isUploading;
-
     private final MutableLiveData<Boolean> _uploadFinished = new MutableLiveData<>(false);
     public final LiveData<Boolean> uploadFinished = _uploadFinished;
 
+
+    private File currentSessionDir;
+
     public MainViewModel(@NonNull Application application) {
         super(application);
+
         fileHandler = FileHandler.getInstance(application);
+
         gpsHandler = new GPSHandler(application, fileHandler, this);
         sensorHandler = new SensorHandler(application, fileHandler, this);
     }
-
+    // Controlo dos Sensores
     public void toggleAccelerometer(boolean enable) {
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_accel_enabled", enable).apply();
         if (enable) {
-            int freq = getFrequency(SettingsFragment.KEY_ACCEL_FREQ);
-            sensorHandler.registerAccelerometer(freq);
+            int delay = getSensorDelay(SettingsFragment.KEY_ACCEL_FREQ);
+            sensorHandler.registerAccelerometer(delay);
         } else {
             sensorHandler.unregisterAccelerometer();
         }
@@ -109,8 +111,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_gyro_enabled", enable).apply();
         if (enable) {
-            int freq = getFrequency(SettingsFragment.KEY_GYRO_FREQ);
-            sensorHandler.registerGyroscope(freq);
+            int delay = getSensorDelay(SettingsFragment.KEY_GYRO_FREQ);
+            sensorHandler.registerGyroscope(delay);
         } else {
             sensorHandler.unregisterGyroscope();
         }
@@ -120,11 +122,16 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
         editor.putBoolean("sensor_ahrs_enabled", enable).apply();
         if (enable) {
-            int freq = getFrequency(SettingsFragment.KEY_AHRS_FREQ);
-            sensorHandler.registerAhrs(freq);
+            int delay = getSensorDelay(SettingsFragment.KEY_AHRS_FREQ);
+            sensorHandler.registerAhrs(delay);
         } else {
             sensorHandler.unregisterAhrs();
         }
+    }
+
+    private int getSensorDelay(String key) {
+        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
     }
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
@@ -138,7 +145,7 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             try {
                 fileHandler.startFileRecording(currentSessionDir);
                 if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
-                _isRecording.setValue(true); //Atualiza o LiveData, que atualiza o botão
+                _isRecording.setValue(true);
             } catch (Exception e) {
                 _toastMessage.setValue("Erro ao iniciar gravação");
             }
@@ -147,28 +154,20 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     public void stopRecording() {
         fileHandler.stopFileRecording();
-        if (videoHandler != null) {
-            videoHandler.stopVideoRecording();
-        }
+        if (videoHandler != null) videoHandler.stopVideoRecording();
         _isRecording.setValue(false);
 
-        // CRIA UM ATRASO de 1 segundo (1000ms) antes de executar o código seguinte.
-        // Isto dá tempo para os ficheiros serem finalizados no disco.
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            handleRecordingFinished();
-        }, 1000); // 1 segundo de atraso
+        new Handler(Looper.getMainLooper()).postDelayed(this::handleRecordingFinished, 1000);
     }
 
-    // Este novo método contém a lógica que será executada APÓS o atraso
+    //Este método contém a lógica que será executada APÓS o atraso
     private void handleRecordingFinished() {
         if (currentSessionDir != null) {
             SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
             boolean isAutoSend = prefs.getBoolean(SettingsFragment.KEY_AUTO_SEND, false);
-
             if (isAutoSend) {
                 uploadSessionFiles(currentSessionDir, true, true);
             } else {
-                // Se o envio não for automático, navega para o ecrã de dados
                 _navigateToDataFragment.setValue(currentSessionDir.getAbsolutePath());
             }
         }
@@ -224,15 +223,23 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         });
     }
 
-    //Método para ser chamado quando a navegação para o DataFragment é concluída
-    public void onDataFragmentNavigationComplete() {
-        _navigateToDataFragment.setValue(null);
-    }
+    public void onDataFragmentNavigationComplete() { _navigateToDataFragment.setValue(null); }
+    public void onToastMessageShown() { _toastMessage.setValue(null); }
+    public void onUploadNavigationComplete() { _uploadFinished.setValue(false); }
 
-    //Método para ser chamado depois de uma mensagem ser mostrada
-    public void onToastMessageShown() {
-        _toastMessage.setValue(null);
-    }
+    // Callbacks de Dados
+    @Override
+    public void onLocationUpdate(Location location) { _locationData.postValue(location); }
+    @Override
+    public void onAccelerometerData(float x, float y, float z) { _accelData.postValue(new float[]{x, y, z}); }
+    @Override
+    public void onGyroscopeData(float x, float y, float z) { _gyroData.postValue(new float[]{x, y, z}); }
+    @Override
+    public void onAhrsData(float pitch, float roll, float yaw) { _ahrsData.postValue(new float[]{pitch, roll, yaw}); }
+
+    // GPS Lifecycle
+    public void startGpsUpdates() { gpsHandler.startLocationUpdates(); }
+    public void stopGpsUpdates() { gpsHandler.stopLocationUpdates(); }
 
     //Métodos auxiliares
     private File createSessionDirectory() {
@@ -252,45 +259,22 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         if (dir != null) dir.delete();
     }
 
-    public void onUploadNavigationComplete() {
-        _uploadFinished.setValue(false); // Reseta o evento
-    }
-
     public LiveData<Location> getLocationData() {
         return locationData;
-    }
-
-    public void startGpsUpdates() {
-        gpsHandler.startLocationUpdates();
-    }
-
-    public void stopGpsUpdates() {
-        gpsHandler.stopLocationUpdates();
-    }
-
-    @Override
-    public void onLocationUpdate(Location location) {
-        _locationData.postValue(location);
-    }
-
-    @Override
-    public void onAccelerometerData(float x, float y, float z) {
-        _accelData.postValue(new float[]{x, y, z});
-    }
-
-    @Override
-    public void onGyroscopeData(float x, float y, float z) {
-        _gyroData.postValue(new float[]{x, y, z});
-    }
-
-    @Override
-    public void onAhrsData(float pitch, float roll, float yaw) {
-        _ahrsData.postValue(new float[]{pitch, roll, yaw});
     }
 
     //Método Auxiliar
     private int getFrequency(String key) {
         SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        // Garante que os sensores são desregistados e a thread é parada
+        // para evitar memory leaks.
+        sensorHandler.unregisterAll();
+        sensorHandler.quit();
     }
 }

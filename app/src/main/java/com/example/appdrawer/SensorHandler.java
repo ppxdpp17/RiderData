@@ -6,8 +6,10 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import java.util.Locale;
+import android.os.HandlerThread;
+import android.os.Handler;
 
-public class SensorHandler implements SensorEventListener {
+public class SensorHandler{
 
     //Interface de callback para enviar dados para fora
     public interface SensorDataListener {
@@ -16,71 +18,34 @@ public class SensorHandler implements SensorEventListener {
         void onAhrsData(float pitch, float roll, float yaw);
     }
 
-    private SensorManager sensorManager;
+    private final SensorManager sensorManager;
     private Sensor accelerometer, gyroscope, rotationVector;
-    private FileHandler fileHandler;
-    private SensorDataListener listener; //Variável para o listener
+    private final FileHandler fileHandler;
+    private final SensorDataListener listener;
+
+    private final HandlerThread sensorThread;
+    private final Handler sensorHandler;
+
 
     //Construtor atualizado: já não recebe UIHandler, mas sim o listener
-    public SensorHandler(Context context, FileHandler fileHandler, SensorDataListener listener) {
-        sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-        this.fileHandler = fileHandler;
-        this.listener = listener;
-        if (sensorManager != null) {
-            accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-            gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-            rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-        }
-    }
-
-    //Métodos para registar/unregister sensores individualmente
-    public void registerAccelerometer(int sensorDelay) {
-        if (accelerometer != null) {
-            sensorManager.registerListener(this, accelerometer, sensorDelay);
-        }
-    }
-    public void unregisterAccelerometer() {
-        if (accelerometer != null)
-            sensorManager.unregisterListener(this, accelerometer);
-    }
-
-    public void registerGyroscope(int sensorDelay) {
-        if (gyroscope != null) {
-            sensorManager.registerListener(this, gyroscope, sensorDelay);
-        }
-    }
-    public void unregisterGyroscope() {
-        if (gyroscope != null)
-            sensorManager.unregisterListener(this, gyroscope);
-    }
-
-    public void registerAhrs(int sensorDelay) {
-        if (rotationVector != null) {
-            sensorManager.registerListener(this, rotationVector, sensorDelay);
-        }
-    }
-    public void unregisterAhrs() {
-        if (rotationVector != null)
-            sensorManager.unregisterListener(this, rotationVector);
-    }
-
-    public void unregisterAll() {
-        sensorManager.unregisterListener(this);
-    }
-
-    @Override
-    public void onSensorChanged(SensorEvent event) {
-        //Chama os métodos do nosso listener
-        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+    private final SensorEventListener accelListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
             float x = event.values[0], y = event.values[1], z = event.values[2];
-            if (listener != null) listener.onAccelerometerData(x, y, z); //Envia dados para o fragment
+            if (listener != null) listener.onAccelerometerData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
                 String line = String.format(Locale.US, "ACEL,%d,%.8f,%.8f,%.8f\n", System.currentTimeMillis(), x, y, z);
                 fileHandler.writeData(line);
             }
         }
-        else if (event.sensor.getType() == Sensor.TYPE_GYROSCOPE) {
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
+
+    private final SensorEventListener gyroListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
             float x = event.values[0], y = event.values[1], z = event.values[2];
             if (listener != null) listener.onGyroscopeData(x, y, z);
 
@@ -89,7 +54,13 @@ public class SensorHandler implements SensorEventListener {
                 fileHandler.writeData(line);
             }
         }
-        else if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
+
+    private final SensorEventListener ahrsListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
             float[] rotationMatrix = new float[9];
             SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
             float[] orientation = new float[3];
@@ -104,8 +75,65 @@ public class SensorHandler implements SensorEventListener {
                 fileHandler.writeData(line);
             }
         }
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
+
+    public SensorHandler(Context context, FileHandler fileHandler, SensorDataListener listener) {
+        sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+        this.fileHandler = fileHandler;
+        this.listener = listener;
+
+        sensorThread = new HandlerThread("SensorThread", Thread.NORM_PRIORITY);
+        sensorThread.start();
+        // O Handler vai usar a thread que acabámos de criar
+        this.sensorHandler = new Handler(sensorThread.getLooper());
+
+        if (sensorManager != null) {
+            accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+            rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        }
     }
 
-    @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) { }
+    //Métodos para registar/unregister sensores individualmente
+    public void registerAccelerometer(int sensorDelay) {
+        if (accelerometer != null) {
+            sensorManager.registerListener(accelListener, accelerometer, sensorDelay, this.sensorHandler);
+        }
+    }
+    public void unregisterAccelerometer() {
+        if (accelerometer != null) sensorManager.unregisterListener(accelListener);
+    }
+
+    public void registerGyroscope(int sensorDelay) {
+        if (gyroscope != null) {
+            sensorManager.registerListener(gyroListener, gyroscope, sensorDelay, this.sensorHandler);
+        }
+    }
+    public void unregisterGyroscope() {
+        if (gyroscope != null) sensorManager.unregisterListener(gyroListener);
+    }
+
+    public void registerAhrs(int sensorDelay) {
+        if (rotationVector != null) {
+            sensorManager.registerListener(ahrsListener, rotationVector, sensorDelay, this.sensorHandler);
+        }
+    }
+    public void unregisterAhrs() {
+        if (rotationVector != null) sensorManager.unregisterListener(ahrsListener);
+    }
+
+    public void quit() {
+        if (sensorThread != null) {
+            sensorThread.quitSafely();
+        }
+    }
+
+    public void unregisterAll() {
+        // Desregistamos cada listener individualmente para garantir
+        unregisterAccelerometer();
+        unregisterGyroscope();
+        unregisterAhrs();
+    }
 }

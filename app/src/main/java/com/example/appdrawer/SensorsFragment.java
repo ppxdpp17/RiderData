@@ -63,12 +63,16 @@ public class SensorsFragment extends Fragment {
 
     private final DecimalFormat df = new DecimalFormat("#.###########"); //Casas decimais
     private final DecimalFormat dfSpeed = new DecimalFormat("#.##");    //Casas decimais (específico para a velocidade)
-    private long startTime = 0;
 
 
     //Throttling
-    private long lastUiUpdateTime = 0;
-    private static final long UI_UPDATE_INTERVAL_MS = 50; // 50ms = 20 atualizações por segundo
+    // Aumentar a frequência da UI para ~60 FPS (1000ms / 16ms ≈ 60)
+    private static final long UI_UPDATE_INTERVAL_MS = 16;
+    //Um cronómetro para cada gráfico
+    private long lastAccelChartUpdate = 0;
+    private long lastGyroChartUpdate = 0;
+    private long lastAhrsChartUpdate = 0;
+    private long startTime = 0;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -226,24 +230,42 @@ public class SensorsFragment extends Fragment {
     private void updateAccelUI(float x, float y, float z) {
         String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
         tvAccelData.setText(text);
-        // O gráfico só é atualizado se tiver passado tempo suficiente
+
+        long now = System.currentTimeMillis();
+        if (now - lastAccelChartUpdate < UI_UPDATE_INTERVAL_MS) {
+            return; // Ignora se a atualização for demasiado rápida
+        }
+        lastAccelChartUpdate = now;
         updateChart(chartAccel, x, y, z);
     }
 
     private void updateGyroUI(float x, float y, float z) {
         String text = "X: " + df.format(x) + "\nY: " + df.format(y) + "\nZ: " + df.format(z);
         tvGyroData.setText(text);
+
+        long now = System.currentTimeMillis();
+        if (now - lastGyroChartUpdate < UI_UPDATE_INTERVAL_MS) {
+            return;
+        }
+        lastGyroChartUpdate = now;
         updateChart(chartGyro, x, y, z);
     }
 
     private void updateAhrsUI(float pitch, float roll, float yaw) {
         String text = "Pitch: " + df.format(pitch) + "\nRoll: " + df.format(roll) + "\nYaw: " + df.format(yaw);
         tvAhrsData.setText(text);
+
+        long now = System.currentTimeMillis();
+        if (now - lastAhrsChartUpdate < UI_UPDATE_INTERVAL_MS) {
+            return;
+        }
+        lastAhrsChartUpdate = now;
         updateChart(chartAhrs, pitch, roll, yaw);
     }
 
-    //Método para atualizar a UI do GPS
     private void updateGpsUI(Location location) {
+        if (getActivity() == null || location == null) return;
+
         float speedKmh = location.getSpeed() * 3.6f;
         String text = "Lat: " + df.format(location.getLatitude()) +
                 "\nLon: " + df.format(location.getLongitude()) +
@@ -252,19 +274,10 @@ public class SensorsFragment extends Fragment {
     }
 
     private void updateChart(LineChart chart, float val1, float val2, float val3) {
-        long now = System.currentTimeMillis();
-        // Apenas atualiza o gráfico se já passaram 50ms desde a última atualização
-        if (now - lastUiUpdateTime < UI_UPDATE_INTERVAL_MS) {
-            return; // Sai do método sem fazer nada
-        }
-        lastUiUpdateTime = now; // Atualiza o timestamp da última atualização
-
         LineData data = chart.getData();
         if (data != null) {
-            // O timestamp dos dados (eixo X) continua a ser o real
-            long dataTimestamp = (chart.getData().getEntryCount() == 0) ? 0 : System.currentTimeMillis();
-            if (startTime == 0) startTime = dataTimestamp;
-            float time = (dataTimestamp - startTime) / 1000.0f;
+            if (startTime == 0) startTime = System.currentTimeMillis();
+            float time = (System.currentTimeMillis() - startTime) / 1000.0f;
 
             data.addEntry(new Entry(time, val1), 0);
             data.addEntry(new Entry(time, val2), 1);

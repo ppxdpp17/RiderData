@@ -33,7 +33,7 @@ public class SensorHandler{
             if (listener != null) listener.onAccelerometerData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                String line = String.format(Locale.US, "ACEL,%d,%.8f,%.8f,%.8f\n", System.currentTimeMillis(), x, y, z);
+                String line = String.format(Locale.US, "ACEL,%d,%.8f,%.8f,%.8f\n", event.timestamp, x, y, z);
                 fileHandler.writeData(line);
             }
         }
@@ -48,7 +48,7 @@ public class SensorHandler{
             if (listener != null) listener.onGyroscopeData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                String line = String.format(Locale.US, "GYRO,%d,%.8f,%.8f,%.8f\n", System.currentTimeMillis(), x, y, z);
+                String line = String.format(Locale.US, "GYRO,%d,%.8f,%.8f,%.8f\n", event.timestamp, x, y, z);
                 fileHandler.writeData(line);
             }
         }
@@ -69,7 +69,7 @@ public class SensorHandler{
             if (listener != null) listener.onAhrsData(pitch, roll, yaw);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                String line = String.format(Locale.US, "AHRS,%d,%.8f,%.8f,%.8f\n", System.currentTimeMillis(), pitch, roll, yaw);
+                String line = String.format(Locale.US, "AHRS,%d,%.8f,%.8f,%.8f\n", event.timestamp, pitch, roll, yaw);
                 fileHandler.writeData(line);
             }
         }

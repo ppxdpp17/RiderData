@@ -94,6 +94,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
         gpsHandler = new GPSHandler(application, fileHandler, this);
         sensorHandler = new SensorHandler(application, fileHandler, this);
+
+        initializeSensorsFromPreferences();
     }
 
     public void toggleAccelerometer(boolean enable) {
@@ -166,6 +168,26 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             } else {
                 _navigateToDataFragment.setValue(currentSessionDir.getAbsolutePath());
             }
+        }
+    }
+
+    private void initializeSensorsFromPreferences() {
+        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+
+        // Lê o último estado guardado dos switches
+        boolean isAccelEnabled = prefs.getBoolean("sensor_accel_enabled", true);
+        boolean isGyroEnabled = prefs.getBoolean("sensor_gyro_enabled", true);
+        boolean isAhrsEnabled = prefs.getBoolean("sensor_ahrs_enabled", true);
+
+        // Ativa os sensores que estavam ligados na última vez que a app foi usada
+        if (isAccelEnabled) {
+            toggleAccelerometer(true);
+        }
+        if (isGyroEnabled) {
+            toggleGyroscope(true);
+        }
+        if (isAhrsEnabled) {
+            toggleAhrs(true);
         }
     }
 

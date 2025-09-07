@@ -168,10 +168,6 @@ public class SensorsFragment extends Fragment {
         switchAhrs.setChecked(prefs.getBoolean("sensor_ahrs_enabled", true));
         switchGps.setChecked(prefs.getBoolean("sensor_gps_enabled", true));
 
-        // Diz ao ViewModel para ativar os sensores com base nas preferências
-        mainViewModel.toggleAccelerometer(switchAccel.isChecked());
-        mainViewModel.toggleGyroscope(switchGyro.isChecked());
-        mainViewModel.toggleAhrs(switchAhrs.isChecked());
 
         // Começa a observar os dados vindos do ViewModel
         mainViewModel.accelData.observe(getViewLifecycleOwner(), data -> updateAccelUI(data[0], data[1], data[2]));

@@ -57,4 +57,8 @@ public class GPSHandler implements LocationListener {
             fileHandler.writeData(line);
         }
     }
+
+    public void setListener(GPSDataListener newListener) {
+        this.listener = newListener;
+    }
 }

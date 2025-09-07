@@ -1,10 +1,14 @@
 package com.example.appdrawer;
 
 import android.Manifest;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.IBinder;
 import android.view.SurfaceHolder;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -46,6 +50,8 @@ public class MainActivity extends AppCompatActivity {
     private VideoHandler videoHandler;
     private PreviewView previewView;
     private MainViewModel mainViewModel;
+    private RecordingService recordingService;
+    private boolean isServiceBound = false;
 
 
     //Permissões necessárias
@@ -56,6 +62,22 @@ public class MainActivity extends AppCompatActivity {
             android.Manifest.permission.ACCESS_COARSE_LOCATION,
     };
 
+    private ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            RecordingService.LocalBinder binder = (RecordingService.LocalBinder) service;
+            recordingService = binder.getService();
+            isServiceBound = true;
+            // Informa o ViewModel que o serviço está pronto
+            mainViewModel.setRecordingService(recordingService);
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName arg0) {
+            isServiceBound = false;
+        }
+    };
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +85,11 @@ public class MainActivity extends AppCompatActivity {
 
         //Inicializa o viewmodel partilhado
         mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
+
+        //Iniciar e ligar ao serviço
+        Intent intent = new Intent(this, RecordingService.class);
+        startService(intent); // Garante que o serviço corre mesmo que a app seja fechada
+        bindService(intent, connection, Context.BIND_AUTO_CREATE);
 
         //Configuração do OSMDroid
         Configuration.getInstance().load(getApplicationContext(),
@@ -160,5 +187,14 @@ public class MainActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
         finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (isServiceBound) {
+            unbindService(connection);
+            isServiceBound = false;
+        }
     }
 }

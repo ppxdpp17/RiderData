@@ -18,11 +18,10 @@ public class SensorHandler{
         void onAhrsData(float pitch, float roll, float yaw);
     }
 
+    private SensorDataListener listener;
     private final SensorManager sensorManager;
     private Sensor accelerometer, gyroscope, rotationVector;
     private final FileHandler fileHandler;
-    private final SensorDataListener listener;
-
 
 
     //Construtor atualizado: já não recebe UIHandler, mas sim o listener
@@ -121,5 +120,9 @@ public class SensorHandler{
         unregisterAccelerometer();
         unregisterGyroscope();
         unregisterAhrs();
+    }
+
+    public void setListener(SensorDataListener newListener) { // ou GPSDataListener
+        this.listener = newListener;
     }
 }

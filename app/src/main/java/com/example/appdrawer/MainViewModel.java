@@ -52,9 +52,9 @@ import java.io.File;
 
 public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
-    private final GPSHandler gpsHandler;
-    private final FileHandler fileHandler;
-    private final SensorHandler sensorHandler;
+    private GPSHandler gpsHandler;
+    private FileHandler fileHandler;
+    private SensorHandler sensorHandler;
     private VideoHandler videoHandler;
 
     //LiveData para o estado da gravação. O MapFragment vai observar isto.
@@ -85,17 +85,23 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     public final LiveData<Boolean> uploadFinished = _uploadFinished;
 
 
+    private RecordingService recordingService;
+
     private File currentSessionDir;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
 
-        fileHandler = FileHandler.getInstance(application);
-
-        gpsHandler = new GPSHandler(application, fileHandler, this);
-        sensorHandler = new SensorHandler(application, fileHandler, this);
-
         initializeSensorsFromPreferences();
+    }
+
+    //A MainActivity vai chamar este método quando o serviço estiver ligado
+    public void setRecordingService(RecordingService service) {
+        this.recordingService = service;
+        // Define-se a si próprio como o listener para receber os dados do serviço
+        this.recordingService.setDataListener(this);
+        // Inicia a recolha de sensores (sem gravação)
+        this.recordingService.startSensorAndGpsCollection();
     }
 
     public void toggleAccelerometer(boolean enable) {
@@ -138,21 +144,23 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     }
 
     public void startRecording() {
+        if (recordingService == null) return;
         currentSessionDir = createSessionDirectory();
         if (currentSessionDir != null) {
-            try {
-                fileHandler.startFileRecording(currentSessionDir);
-                if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
+            if(recordingService.startFileRecording(currentSessionDir)) {
                 _isRecording.setValue(true);
-            } catch (Exception e) {
-                _toastMessage.setValue("Erro ao iniciar gravação");
+                // A gravação do vídeo continua a ser iniciada aqui por agora
+                if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
+                _toastMessage.setValue("Gravação iniciada");
             }
         }
     }
 
     public void stopRecording() {
-        fileHandler.stopFileRecording();
+        if (recordingService == null) return;
+        recordingService.stopFileRecording();
         if (videoHandler != null) videoHandler.stopVideoRecording();
+        fileHandler.stopFileRecording();
         _isRecording.setValue(false);
 
         new Handler(Looper.getMainLooper()).postDelayed(this::handleRecordingFinished, 1000);

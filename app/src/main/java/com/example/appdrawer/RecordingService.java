@@ -5,24 +5,25 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.hardware.SensorManager;
 import android.os.Binder;
+import android.os.Build; // <-- IMPORTANTE: Adicionar este import
 import android.os.IBinder;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
-// O ViewModel irá comunicar com este serviço para obter os dados
+import java.io.File;
+
 public class RecordingService extends Service {
 
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
 
-    // Os Handlers e o estado da gravação agora vivem aqui
     private FileHandler fileHandler;
     private SensorHandler sensorHandler;
     private GPSHandler gpsHandler;
-    // O MainViewModel será o listener para os dados
     private MainViewModel dataListener;
 
     public class LocalBinder extends Binder {
@@ -34,16 +35,13 @@ public class RecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Inicializa os handlers quando o serviço é criado
         fileHandler = FileHandler.getInstance(this);
-        // O listener será definido mais tarde pelo ViewModel
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        // Cria a notificação obrigatória para um Foreground Service
         createNotificationChannel();
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("RiderData a Recolher Dados")
@@ -62,18 +60,15 @@ public class RecordingService extends Service {
         return binder;
     }
 
-    // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
+    // --- MÉTODOS PÚBLICOS ---
 
     public void setDataListener(MainViewModel listener) {
         this.dataListener = listener;
-        // Agora que temos o listener, podemos passá-lo aos handlers
-        sensorHandler.setListener(dataListener);
-        gpsHandler.setListener(dataListener);
+        if (sensorHandler != null) sensorHandler.setListener(dataListener);
+        if (gpsHandler != null) gpsHandler.setListener(dataListener);
     }
 
     public void startSensorAndGpsCollection() {
-        // A lógica de ler as preferências e ligar os sensores poderia vir para aqui
-        // Por agora, vamos assumir que estão todos ligados com a máxima frequência
         sensorHandler.registerAccelerometer(SensorManager.SENSOR_DELAY_FASTEST);
         sensorHandler.registerGyroscope(SensorManager.SENSOR_DELAY_FASTEST);
         sensorHandler.registerAhrs(SensorManager.SENSOR_DELAY_FASTEST);
@@ -85,10 +80,10 @@ public class RecordingService extends Service {
         gpsHandler.stopLocationUpdates();
     }
 
-    // O início/fim da escrita no ficheiro é controlado a partir daqui
-    public boolean startFileRecording(File sessionDir) {
+    // CORRIGIDO: O método aceita os dois parâmetros
+    public boolean startFileRecording(File sessionDir, String formattedMetadata) {
         try {
-            fileHandler.startFileRecording(sessionDir);
+            fileHandler.startFileRecording(sessionDir, formattedMetadata);
             return true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -100,18 +95,27 @@ public class RecordingService extends Service {
         fileHandler.stopFileRecording();
     }
 
+    public String getMetadataTemplate() {
+        return fileHandler != null ? fileHandler.getMetadataTemplate() : "";
+    }
+
     public boolean isRecording() {
-        return fileHandler.isRecording();
+        return fileHandler != null && fileHandler.isRecording();
     }
 
     private void createNotificationChannel() {
-        NotificationChannel serviceChannel = new NotificationChannel(
-                CHANNEL_ID,
-                "Recording Service Channel",
-                NotificationManager.IMPORTANCE_DEFAULT
-        );
-        NotificationManager manager = getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(serviceChannel);
+        // CORRIGIDO: Adicionada a verificação da versão do Android
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel serviceChannel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Recording Service Channel",
+                    NotificationManager.IMPORTANCE_DEFAULT
+            );
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) {
+                manager.createNotificationChannel(serviceChannel);
+            }
+        }
     }
 
     @Override

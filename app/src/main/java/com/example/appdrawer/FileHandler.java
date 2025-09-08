@@ -37,6 +37,9 @@ public class FileHandler {
     private String currentDateTime;
     private String introMetadados;
 
+    private String metadataTemplate;
+
+
     //Construtor que recebe o Context (privado para ninguém o poder chamar de fora)
     private FileHandler(Context context) {
         this.context = context.getApplicationContext();;
@@ -102,19 +105,14 @@ public class FileHandler {
     }
 
     //Criação do ficheiro CSV
-    public void startFileRecording(File sessionDir) throws IOException {
+    public void startFileRecording(File sessionDir, String formattedMetadata) throws java.io.IOException {
         String filename = "sensor_data_" + dateFormat.format(new Date()) + ".csv";
         csvFile = new File(sessionDir, filename);
         FileOutputStream fos = new FileOutputStream(csvFile);
         csvWriter = new BufferedWriter(new OutputStreamWriter(fos, StandardCharsets.UTF_8));
-
-        //Escreve metadados numa só célula
-        String escapedMeta = introMetadados.replace("\"", "\"\"");
-        csvWriter.append("").append(escapedMeta).append("\n");
-
-        //Header do CSV
+        String escapedMeta = formattedMetadata.replace("\"", "\"\"");
+        csvWriter.append("\"").append(escapedMeta).append("\"\n");
         csvWriter.append("Sensor,Timestamp,Valor_X,Valor_Y,Valor_Z\n");
-
         isRecording = true;
     }
 
@@ -159,5 +157,9 @@ public class FileHandler {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss z", Locale.getDefault());
         sdf.setTimeZone(TimeZone.getDefault());
         return sdf.format(new Date());
+    }
+
+    public String getMetadataTemplate() {
+        return metadataTemplate;
     }
 }

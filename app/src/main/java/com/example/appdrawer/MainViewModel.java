@@ -84,6 +84,9 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     private final MutableLiveData<Boolean> _uploadFinished = new MutableLiveData<>(false);
     public final LiveData<Boolean> uploadFinished = _uploadFinished;
 
+    private long accelSampleCount, gyroSampleCount, ahrsSampleCount, gpsSampleCount;
+    private long accelStartTime, gyroStartTime, ahrsStartTime, gpsStartTime;
+    private long accelEndTime, gyroEndTime, ahrsEndTime, gpsEndTime;
 
     private RecordingService recordingService;
 
@@ -143,15 +146,36 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         this.videoHandler = new VideoHandler(getApplication(), owner, previewView);
     }
 
+    // Em MainViewModel.java
     public void startRecording() {
         if (recordingService == null) return;
+
         currentSessionDir = createSessionDirectory();
         if (currentSessionDir != null) {
-            if(recordingService.startFileRecording(currentSessionDir)) {
-                _isRecording.setValue(true);
-                // A gravação do vídeo continua a ser iniciada aqui por agora
-                if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
-                _toastMessage.setValue("Gravação iniciada");
+            try {
+                // Resetar contadores (esta parte fica igual)
+                accelSampleCount = gyroSampleCount = ahrsSampleCount = gpsSampleCount = 0;
+                accelStartTime = gyroStartTime = ahrsStartTime = gpsStartTime = 0;
+                accelEndTime = gyroEndTime = ahrsEndTime = gpsEndTime = 0;
+
+                // --- LÓGICA CORRIGIDA ---
+                // 1. Pede o template de metadados ao serviço
+                String metadataTemplate = recordingService.getMetadataTemplate();
+                // 2. Formata o template com os valores iniciais
+                String initialMetadata = String.format(metadataTemplate, "calculating...", "calculating...", "calculating...", "calculating...");
+
+                // 3. Chama o serviço com os DOIS argumentos
+                if (recordingService.startFileRecording(currentSessionDir, initialMetadata)) {
+                    _isRecording.setValue(true);
+                    if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
+                    _toastMessage.setValue("Gravação iniciada");
+                } else {
+                    _toastMessage.setValue("Erro ao iniciar a gravação do ficheiro.");
+                }
+
+            } catch (Exception e) {
+                _toastMessage.setValue("Erro ao iniciar gravação: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.example.appdrawer;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -40,6 +41,7 @@ public class RecordingService extends Service {
         gpsHandler = new GPSHandler(this, fileHandler, null);
     }
 
+    @SuppressLint("ForegroundServiceType")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         createNotificationChannel();
@@ -80,7 +82,6 @@ public class RecordingService extends Service {
         gpsHandler.stopLocationUpdates();
     }
 
-    // CORRIGIDO: O método aceita os dois parâmetros
     public boolean startFileRecording(File sessionDir, String formattedMetadata) {
         try {
             fileHandler.startFileRecording(sessionDir, formattedMetadata);
@@ -101,6 +102,48 @@ public class RecordingService extends Service {
 
     public boolean isRecording() {
         return fileHandler != null && fileHandler.isRecording();
+    }
+
+    public void toggleAccelerometer(boolean enable) {
+        if (sensorHandler != null) {
+            if (enable) {
+                sensorHandler.registerAccelerometer(SensorManager.SENSOR_DELAY_FASTEST);
+            } else {
+                sensorHandler.unregisterAccelerometer();
+            }
+        }
+    }
+
+    public void toggleGyroscope(boolean enable) {
+        if (sensorHandler != null) {
+            if (enable) {
+                sensorHandler.registerGyroscope(SensorManager.SENSOR_DELAY_FASTEST);
+            } else {
+                sensorHandler.unregisterGyroscope();
+            }
+        }
+    }
+
+    public void toggleAhrs(boolean enable) {
+        if (sensorHandler != null) {
+            if (enable) {
+                sensorHandler.registerAhrs(SensorManager.SENSOR_DELAY_FASTEST);
+            } else {
+                sensorHandler.unregisterAhrs();
+            }
+        }
+    }
+
+    public void startGpsUpdates() {
+        if (gpsHandler != null) {
+            gpsHandler.startLocationUpdates();
+        }
+    }
+
+    public void stopGpsUpdates() {
+        if (gpsHandler != null) {
+            gpsHandler.stopLocationUpdates();
+        }
     }
 
     private void createNotificationChannel() {

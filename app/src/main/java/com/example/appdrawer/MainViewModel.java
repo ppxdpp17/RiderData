@@ -1,19 +1,13 @@
 package com.example.appdrawer;
 
 import android.app.Application;
-import android.hardware.SensorManager;
-import android.location.Location;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
-import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.hardware.SensorManager;
 import android.location.Location;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.camera.view.PreviewView;
 import androidx.lifecycle.AndroidViewModel;
@@ -34,35 +28,16 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-import android.app.Application;
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.location.Location;
-import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
-
-import androidx.annotation.NonNull;
-import androidx.camera.view.PreviewView;
-import androidx.lifecycle.AndroidViewModel;
-import androidx.lifecycle.LifecycleOwner;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import java.io.File;
-
 public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
-    private GPSHandler gpsHandler;
-    private FileHandler fileHandler;
-    private SensorHandler sensorHandler;
+    private RecordingService recordingService;
     private VideoHandler videoHandler;
 
-    //LiveData para o estado da gravação. O MapFragment vai observar isto.
+    // LiveData para o estado da gravação
     private final MutableLiveData<Boolean> _isRecording = new MutableLiveData<>(false);
     public final LiveData<Boolean> isRecording = _isRecording;
 
-
-    //LiveData para os dados dos sensores
+    // LiveData para os dados dos sensores
     private final MutableLiveData<Location> _locationData = new MutableLiveData<>();
     public final LiveData<Location> locationData = _locationData;
     private final MutableLiveData<float[]> _accelData = new MutableLiveData<>();
@@ -78,65 +53,56 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     private final MutableLiveData<String> _toastMessage = new MutableLiveData<>(null);
     public final LiveData<String> toastMessage = _toastMessage;
 
-    //Variáveis para controlar o upload para o servidor
+    // LiveData para o estado do upload
     private final MutableLiveData<Boolean> _isUploading = new MutableLiveData<>(false);
     public final LiveData<Boolean> isUploading = _isUploading;
     private final MutableLiveData<Boolean> _uploadFinished = new MutableLiveData<>(false);
     public final LiveData<Boolean> uploadFinished = _uploadFinished;
 
+    private File currentSessionDir;
+
+    // Variáveis para calcular a frequência real
     private long accelSampleCount, gyroSampleCount, ahrsSampleCount, gpsSampleCount;
     private long accelStartTime, gyroStartTime, ahrsStartTime, gpsStartTime;
     private long accelEndTime, gyroEndTime, ahrsEndTime, gpsEndTime;
 
-    private RecordingService recordingService;
+    FileHandler fileHandler;
 
-    private File currentSessionDir;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
-
-        initializeSensorsFromPreferences();
     }
 
     //A MainActivity vai chamar este método quando o serviço estiver ligado
     public void setRecordingService(RecordingService service) {
         this.recordingService = service;
-        // Define-se a si próprio como o listener para receber os dados do serviço
         this.recordingService.setDataListener(this);
-        // Inicia a recolha de sensores (sem gravação)
         this.recordingService.startSensorAndGpsCollection();
+        initializeSensorsFromPreferences();
     }
 
     public void toggleAccelerometer(boolean enable) {
-        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
-        editor.putBoolean("sensor_accel_enabled", enable).apply();
-        if (enable) {
-            // Usa a constante diretamente
-            sensorHandler.registerAccelerometer(SensorManager.SENSOR_DELAY_FASTEST);
-        } else {
-            sensorHandler.unregisterAccelerometer();
+        if (recordingService != null) {
+            // Guarda a preferência e DELEGA a ação para o serviço
+            SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+            editor.putBoolean("sensor_accel_enabled", enable).apply();
+            recordingService.toggleAccelerometer(enable);
         }
     }
 
     public void toggleGyroscope(boolean enable) {
-        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
-        editor.putBoolean("sensor_gyro_enabled", enable).apply();
-        if (enable) {
-            // Usa a constante diretamente
-            sensorHandler.registerGyroscope(SensorManager.SENSOR_DELAY_FASTEST);
-        } else {
-            sensorHandler.unregisterGyroscope();
+        if (recordingService != null) {
+            SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+            editor.putBoolean("sensor_gyro_enabled", enable).apply();
+            recordingService.toggleGyroscope(enable);
         }
     }
 
     public void toggleAhrs(boolean enable) {
-        SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
-        editor.putBoolean("sensor_ahrs_enabled", enable).apply();
-        if (enable) {
-            // Usa a constante diretamente
-            sensorHandler.registerAhrs(SensorManager.SENSOR_DELAY_FASTEST);
-        } else {
-            sensorHandler.unregisterAhrs();
+        if (recordingService != null) {
+            SharedPreferences.Editor editor = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
+            editor.putBoolean("sensor_ahrs_enabled", enable).apply();
+            recordingService.toggleAhrs(enable);
         }
     }
 
@@ -204,23 +170,17 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     }
 
     private void initializeSensorsFromPreferences() {
-        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        if (recordingService == null) return; // Verificação de segurança
 
-        // Lê o último estado guardado dos switches
+        SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
         boolean isAccelEnabled = prefs.getBoolean("sensor_accel_enabled", true);
         boolean isGyroEnabled = prefs.getBoolean("sensor_gyro_enabled", true);
         boolean isAhrsEnabled = prefs.getBoolean("sensor_ahrs_enabled", true);
 
-        // Ativa os sensores que estavam ligados na última vez que a app foi usada
-        if (isAccelEnabled) {
-            toggleAccelerometer(true);
-        }
-        if (isGyroEnabled) {
-            toggleGyroscope(true);
-        }
-        if (isAhrsEnabled) {
-            toggleAhrs(true);
-        }
+        // As chamadas agora vão para o serviço
+        recordingService.toggleAccelerometer(isAccelEnabled);
+        recordingService.toggleGyroscope(isGyroEnabled);
+        recordingService.toggleAhrs(isAhrsEnabled);
     }
 
     public void uploadSessionFiles(File sessionDir, boolean sendCsv, boolean sendVideo) {
@@ -288,8 +248,17 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     public void onAhrsData(float pitch, float roll, float yaw) { _ahrsData.postValue(new float[]{pitch, roll, yaw}); }
 
     // GPS Lifecycle
-    public void startGpsUpdates() { gpsHandler.startLocationUpdates(); }
-    public void stopGpsUpdates() { gpsHandler.stopLocationUpdates(); }
+    public void startGpsUpdates() {
+        if (recordingService != null) {
+            recordingService.startGpsUpdates();
+        }
+    }
+
+    public void stopGpsUpdates() {
+        if (recordingService != null) {
+            recordingService.stopGpsUpdates();
+        }
+    }
 
     //Métodos auxiliares
     private File createSessionDirectory() {

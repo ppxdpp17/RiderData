@@ -73,6 +73,16 @@ public class MapFragment extends Fragment {
     }
 
     private void setupObservers() {
+        fabRecord.setEnabled(false);
+
+        // NOVO: Observador para o estado do serviço
+        mainViewModel.isServiceReady.observe(getViewLifecycleOwner(), isReady -> {
+            if (isReady) {
+                // Ativa o botão de gravação
+                fabRecord.setEnabled(true);
+            }
+        });
+
         //Observa o estado da gravação para mudar o ícone do botão
         mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
             if (isRecording) {
@@ -100,6 +110,18 @@ public class MapFragment extends Fragment {
             if (message != null) {
                 Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
                 mainViewModel.onToastMessageShown();
+            }
+        });
+
+        mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
+            if (isRecording) {
+                fabRecord.setImageResource(R.drawable.stopbtn);
+            } else {
+                fabRecord.setImageResource(R.drawable.startbtn);
+            }
+            // Garante que o botão está clicável se não estiver a gravar E o serviço estiver pronto
+            if(mainViewModel.isServiceReady.getValue() != null && mainViewModel.isServiceReady.getValue()){
+                fabRecord.setEnabled(true);
             }
         });
     }

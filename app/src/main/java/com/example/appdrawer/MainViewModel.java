@@ -68,6 +68,9 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     FileHandler fileHandler;
 
+    private final MutableLiveData<Boolean> _isServiceReady = new MutableLiveData<>(false);
+    public final LiveData<Boolean> isServiceReady = _isServiceReady;
+
 
     public MainViewModel(@NonNull Application application) {
         super(application);
@@ -77,8 +80,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     public void setRecordingService(RecordingService service) {
         this.recordingService = service;
         this.recordingService.setDataListener(this);
-        this.recordingService.startSensorAndGpsCollection();
         initializeSensorsFromPreferences();
+        _isServiceReady.setValue(true);
     }
 
     public void toggleAccelerometer(boolean enable) {

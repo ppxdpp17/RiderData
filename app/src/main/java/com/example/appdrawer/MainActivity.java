@@ -112,9 +112,6 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        Configuration.getInstance().setUserAgentValue(getPackageName());
-
-
         // --- Configuração da Navegação ---
         BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()

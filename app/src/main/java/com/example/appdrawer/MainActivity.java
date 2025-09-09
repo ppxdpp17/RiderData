@@ -25,6 +25,8 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import org.osmdroid.config.Configuration;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -109,6 +111,9 @@ public class MainActivity extends AppCompatActivity {
         );
 
         setContentView(R.layout.activity_main);
+
+        Configuration.getInstance().setUserAgentValue(getPackageName());
+
 
         // --- Configuração da Navegação ---
         BottomNavigationView navView = findViewById(R.id.bottom_nav_view);

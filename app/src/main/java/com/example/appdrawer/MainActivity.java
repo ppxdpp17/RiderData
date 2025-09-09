@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -32,6 +33,9 @@ public class MainActivity extends AppCompatActivity {
     private MainViewModel mainViewModel;
     private RecordingService recordingService;
     private boolean isServiceBound = false;
+
+    public static final String PREFS_NAME = "AppDrawerPrefs";
+    public static final String KEY_PERMISSIONS_GRANTED_ONCE = "permissions_granted_once";
 
     //DECLARAÇÃO DO LAUNCHER DE PERMISSÕES
     private ActivityResultLauncher<String[]> permissionLauncher;
@@ -70,7 +74,6 @@ public class MainActivity extends AppCompatActivity {
         permissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(),
                 permissions -> {
-                    // Este código é executado DEPOIS de o utilizador responder ao pedido
                     boolean allGranted = true;
                     for (Boolean isGranted : permissions.values()) {
                         if (!isGranted) {
@@ -80,12 +83,19 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (allGranted) {
-                        // Se todas as permissões foram dadas, podemos continuar
-                        startAndBindService();
+                        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                        boolean alreadyGrantedOnce = prefs.getBoolean(KEY_PERMISSIONS_GRANTED_ONCE, false);
+
+                        if (!alreadyGrantedOnce) {
+                            // Se é a PRIMEIRA VEZ que as permissões são dadas, reinicia a app
+                            prefs.edit().putBoolean(KEY_PERMISSIONS_GRANTED_ONCE, true).apply();
+                            restartApp();
+                        } else {
+                            // Se não é a primeira vez, apenas inicia o serviço
+                            startAndBindService();
+                        }
                     } else {
-                        // Se alguma permissão foi negada, mostramos um aviso
                         Toast.makeText(this, "As permissões são necessárias para a aplicação funcionar.", Toast.LENGTH_LONG).show();
-                        // Opcional: fechar a app ou desativar funcionalidades
                     }
                 });
 
@@ -151,5 +161,13 @@ public class MainActivity extends AppCompatActivity {
             unbindService(connection);
             isServiceBound = false;
         }
+    }
+
+    private void restartApp() {
+        Toast.makeText(this, "Permissões concedidas. A reiniciar a aplicação...", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        System.exit(0);
     }
 }

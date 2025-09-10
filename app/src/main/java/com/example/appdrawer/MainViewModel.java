@@ -31,7 +31,6 @@ import retrofit2.Response;
 public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
     private RecordingService recordingService;
-    private VideoHandler videoHandler;
 
     // LiveData para o estado da gravação
     private final MutableLiveData<Boolean> _isRecording = new MutableLiveData<>(false);
@@ -111,8 +110,10 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
-    public void setupVideoHandler(LifecycleOwner owner, PreviewView previewView) {
-        this.videoHandler = new VideoHandler(getApplication(), owner, previewView);
+    public void setupVideoHandler(PreviewView previewView) {
+        if (recordingService != null) {
+            recordingService.setupVideoHandler(previewView);
+        }
     }
 
     // Em MainViewModel.java
@@ -133,14 +134,11 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
                 // 2. Formata o template com os valores iniciais
                 String initialMetadata = String.format(metadataTemplate, "calculating...", "calculating...", "calculating...", "calculating...");
 
-                // 3. Chama o serviço com os DOIS argumentos
-                if (recordingService.startFileRecording(currentSessionDir, initialMetadata)) {
-                    _isRecording.setValue(true);
-                    if (videoHandler != null) videoHandler.startVideoRecording(currentSessionDir);
-                    _toastMessage.setValue("Gravação iniciada");
-                } else {
-                    _toastMessage.setValue("Erro ao iniciar a gravação do ficheiro.");
-                }
+                // Chama o método unificado de start no serviço
+                recordingService.startRecording(currentSessionDir, initialMetadata);
+
+                _isRecording.setValue(true);
+                _toastMessage.setValue("Gravação iniciada");
 
             } catch (Exception e) {
                 _toastMessage.setValue("Erro ao iniciar gravação: " + e.getMessage());
@@ -151,11 +149,10 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     public void stopRecording() {
         if (recordingService == null) return;
-        recordingService.stopFileRecording();
-        if (videoHandler != null) videoHandler.stopVideoRecording();
-        fileHandler.stopFileRecording();
-        _isRecording.setValue(false);
 
+        recordingService.stopRecording(); // Chama o método unificado de stop
+
+        _isRecording.setValue(false);
         new Handler(Looper.getMainLooper()).postDelayed(this::handleRecordingFinished, 1000);
     }
 

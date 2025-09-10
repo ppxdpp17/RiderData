@@ -8,16 +8,37 @@ import android.app.Service;
 import android.content.Intent;
 import android.hardware.SensorManager;
 import android.os.Binder;
-import android.os.Build; // <-- IMPORTANTE: Adicionar este import
+import android.os.Build;
 import android.os.IBinder;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.Preview;
+
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.video.FileOutputOptions;
+import androidx.camera.video.QualitySelector;
+import androidx.camera.video.Recorder;
+import androidx.camera.video.Recording;
+import androidx.camera.video.VideoRecordEvent;
+import androidx.camera.view.PreviewView;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleRegistry;
+import com.google.common.util.concurrent.ListenableFuture;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import java.io.File;
 
-public class RecordingService extends Service {
+public class RecordingService extends Service implements LifecycleOwner {
 
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
@@ -26,6 +47,11 @@ public class RecordingService extends Service {
     private SensorHandler sensorHandler;
     private GPSHandler gpsHandler;
     private MainViewModel dataListener;
+
+    // --- Variáveis para o Ciclo de Vida e Vídeo ---
+    private VideoHandler videoHandler;
+    private LifecycleRegistry lifecycleRegistry;
+    private ProcessCameraProvider cameraProvider;
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -36,9 +62,24 @@ public class RecordingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // --- Gestão do Ciclo de Vida do Serviço ---
+        lifecycleRegistry = new LifecycleRegistry(this);
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE);
+
         fileHandler = FileHandler.getInstance(this);
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
+
+        // Inicializa o CameraProvider
+        ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+        cameraProviderFuture.addListener(() -> {
+            try {
+                cameraProvider = cameraProviderFuture.get();
+            } catch (ExecutionException | InterruptedException e) {
+                e.printStackTrace();
+            }
+        }, ContextCompat.getMainExecutor(this));
     }
 
     @SuppressLint("ForegroundServiceType")
@@ -52,7 +93,7 @@ public class RecordingService extends Service {
                 .build();
 
         startForeground(1, notification);
-
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
         return START_NOT_STICKY;
     }
 
@@ -165,6 +206,37 @@ public class RecordingService extends Service {
     public void onDestroy() {
         stopSensorAndGpsCollection();
         Toast.makeText(this, "Serviço de gravação parado.", Toast.LENGTH_SHORT).show();
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY);
         super.onDestroy();
+    }
+
+    // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
+
+    // O MapFragment vai passar a sua PreviewView para o serviço
+    public void setupVideoHandler(PreviewView previewView) {
+        if (cameraProvider == null) return;
+        // O VideoHandler agora é criado aqui, usando o serviço como LifecycleOwner
+        videoHandler = new VideoHandler(this, this, cameraProvider);
+        videoHandler.setPreviewView(previewView);
+    }
+
+    public void startRecording(File sessionDir) {
+        fileHandler.startFileRecording(sessionDir); // Gravação do CSV
+        if (videoHandler != null) {
+            videoHandler.startVideoRecording(sessionDir); // Gravação do Vídeo
+        }
+    }
+
+    public void stopRecording() {
+        fileHandler.stopFileRecording();
+        if (videoHandler != null) {
+            videoHandler.stopVideoRecording();
+        }
+    }
+
+    @NonNull
+    @Override
+    public Lifecycle getLifecycle() {
+        return lifecycleRegistry;
     }
 }

@@ -35,49 +35,44 @@ public class VideoHandler {
 
     private final Context context;
     private final LifecycleOwner lifecycleOwner;
-    private final PreviewView previewView;
-    ContentValues contentValues = new ContentValues();
+    private PreviewView previewView;
     private VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
+    private final ProcessCameraProvider cameraProvider;
 
-    public VideoHandler(Context context, LifecycleOwner lifecycleOwner, PreviewView previewView) {
+
+    public VideoHandler(Context context, LifecycleOwner lifecycleOwner, ProcessCameraProvider cameraProvider) {
         this.context = context;
         this.lifecycleOwner = lifecycleOwner;
+        this.cameraProvider = cameraProvider;
+    }
+
+    public void setPreviewView(PreviewView previewView) {
         this.previewView = previewView;
-        startPreview();
+        startPreview(); // Inicia a preview assim que a recebe
     }
 
     //Inicia e configura a câmara para pré-visualização
-    private void startPreview() {
-        ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(context);
+    public void startPreview() {
+        if (previewView == null || cameraProvider == null) return;
 
-        cameraProviderFuture.addListener(() -> {
-            try {
-                ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
+        cameraProvider.unbindAll(); // Garante que a câmara está livre
 
-                //Configura a pré-visualização
-                Preview preview = new Preview.Builder().build();
-                preview.setSurfaceProvider(previewView.getSurfaceProvider());
+        Preview preview = new Preview.Builder().build();
+        CameraSelector cameraSelector = new CameraSelector.Builder()
+                .requireLensFacing(CameraSelector.LENS_FACING_BACK).build();
 
-                //Configura o gravador de vídeo
-                Recorder recorder = new Recorder.Builder()
-                        .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
-                        .build();
-                videoCapture = VideoCapture.withOutput(recorder);
+        Recorder recorder = new Recorder.Builder()
+                .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
+                .build();
+        videoCapture = VideoCapture.withOutput(recorder);
 
-                //Seleciona a câmara traseira
-                CameraSelector cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA;
-
-                //Desvincula tudo antes de vincular novamente
-                cameraProvider.unbindAll();
-
-                //Vincula os casos de uso (preview, video) ao ciclo de vida
-                cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, videoCapture);
-
-            } catch (ExecutionException | InterruptedException e) {
-                Log.e("VideoHandler", "Falha ao iniciar a câmara", e);
-            }
-        }, ContextCompat.getMainExecutor(context));
+        try {
+            cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, videoCapture);
+            preview.setSurfaceProvider(previewView.getSurfaceProvider());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     //Inicia a gravação de vídeo
@@ -85,32 +80,22 @@ public class VideoHandler {
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) return;
 
-        //Nome do vídeo
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(System.currentTimeMillis());
         String videoFileName = "video_" + timeStamp + ".mp4";
-        final File videoFile = new File(sessionDir, videoFileName); //'final' para ser usado no callback
+        final File videoFile = new File(sessionDir, videoFileName);
 
-        //Usar FileOutputOptions para especificar o caminho exato do ficheiro
-        FileOutputOptions outputOptions = new FileOutputOptions.Builder(videoFile).build();
-
-        //Iniciar a gravação
         activeRecording = videoCapture.getOutput()
-                .prepareRecording(context, outputOptions)
+                .prepareRecording(context, new FileOutputOptions.Builder(videoFile).build())
                 .withAudioEnabled()
-                .start(ContextCompat.getMainExecutor(context), new Consumer<VideoRecordEvent>() {
-                    @Override
-                    public void accept(VideoRecordEvent event) {
-                        if (event instanceof VideoRecordEvent.Finalize) {
-                            if (((VideoRecordEvent.Finalize) event).hasError()) {
-                                Log.e("VideoHandler", "Gravação finalizada com erro: " +
-                                        ((VideoRecordEvent.Finalize) event).getError());
-                            }
-
+                .start(ContextCompat.getMainExecutor(context), event -> {
+                    if (event instanceof VideoRecordEvent.Finalize) {
+                        if (((VideoRecordEvent.Finalize) event).hasError()) {
+                            Log.e("VideoHandler", "Gravação com erro.");
+                        } else {
+                            Log.d("VideoHandler", "Gravação de vídeo guardada.");
                         }
                     }
                 });
-
-        Toast.makeText(context, "Gravação iniciada.", Toast.LENGTH_SHORT).show();
     }
 
     //Para a gravação de vídeo
@@ -118,7 +103,6 @@ public class VideoHandler {
         if (activeRecording != null) {
             activeRecording.stop();
             activeRecording = null;
-            Toast.makeText(context, "Gravação encerrada.", Toast.LENGTH_SHORT).show();
         }
     }
 }

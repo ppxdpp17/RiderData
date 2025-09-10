@@ -56,7 +56,7 @@ public class MapFragment extends Fragment {
         setupMap();
 
         //Passar o necessário para o ViewModel gerir o vídeo
-        mainViewModel.setupVideoHandler(getViewLifecycleOwner(), previewView);
+        mainViewModel.setupVideoHandler(previewView);
 
         //Configurar observers para reagir a mudanças no ViewModel
         setupObservers();

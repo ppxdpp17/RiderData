@@ -213,17 +213,31 @@ public class RecordingService extends Service implements LifecycleOwner {
     // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
 
     // O MapFragment vai passar a sua PreviewView para o serviço
-    public void setupVideoHandler(PreviewView previewView) {
-        if (cameraProvider == null) return;
-        // O VideoHandler agora é criado aqui, usando o serviço como LifecycleOwner
-        videoHandler = new VideoHandler(this, this, cameraProvider);
-        videoHandler.setPreviewView(previewView);
+    public void attachPreview(PreviewView previewView) {
+        if (videoHandler == null && cameraProvider != null) {
+            videoHandler = new VideoHandler(this, this, cameraProvider);
+        }
+        if (videoHandler != null) {
+            videoHandler.attachPreview(previewView);
+        }
     }
 
-    public void startRecording(File sessionDir) {
-        fileHandler.startFileRecording(sessionDir); // Gravação do CSV
+    public void detachPreview() {
         if (videoHandler != null) {
-            videoHandler.startVideoRecording(sessionDir); // Gravação do Vídeo
+            videoHandler.detachPreview();
+        }
+    }
+
+    public void startRecording(File sessionDir, String formattedMetadata) {
+        try {
+            // Agora o serviço passa os DOIS argumentos para o FileHandler
+            fileHandler.startFileRecording(sessionDir, formattedMetadata);
+
+            if (videoHandler != null) {
+                videoHandler.startVideoRecording(sessionDir);
+            }
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
         }
     }
 

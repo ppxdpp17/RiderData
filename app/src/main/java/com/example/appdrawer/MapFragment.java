@@ -55,9 +55,6 @@ public class MapFragment extends Fragment {
 
         setupMap();
 
-        //Passar o necessário para o ViewModel gerir o vídeo
-        mainViewModel.setupVideoHandler(previewView);
-
         //Configurar observers para reagir a mudanças no ViewModel
         setupObservers();
 
@@ -145,6 +142,8 @@ public class MapFragment extends Fragment {
         super.onResume();
         mapView.onResume();
         mainViewModel.startGpsUpdates();
+        // Quando o fragment fica visível, LIGAMOS a preview
+        mainViewModel.attachPreview(previewView);
     }
 
     @Override
@@ -152,6 +151,8 @@ public class MapFragment extends Fragment {
         super.onPause();
         mapView.onPause();
         mainViewModel.stopGpsUpdates();
+        // Quando o fragment fica invisível, DESLIGAMOS a preview
+        mainViewModel.detachPreview();
     }
 
     private void setupMap() {

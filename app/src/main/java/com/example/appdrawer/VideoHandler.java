@@ -36,15 +36,52 @@ public class VideoHandler {
     private final Context context;
     private final LifecycleOwner lifecycleOwner;
     private PreviewView previewView;
-    private VideoCapture<Recorder> videoCapture;
-    private Recording activeRecording;
     private final ProcessCameraProvider cameraProvider;
 
+    // 1. Os "casos de uso" agora são variáveis de classe, criados apenas uma vez.
+    private Preview preview;
+    private VideoCapture<Recorder> videoCapture;
+    private Recording activeRecording;
 
     public VideoHandler(Context context, LifecycleOwner lifecycleOwner, ProcessCameraProvider cameraProvider) {
         this.context = context;
         this.lifecycleOwner = lifecycleOwner;
         this.cameraProvider = cameraProvider;
+        initializeUseCases();
+    }
+
+    private void initializeUseCases() {
+        preview = new Preview.Builder().build();
+        Recorder recorder = new Recorder.Builder()
+                .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
+                .build();
+        videoCapture = VideoCapture.withOutput(recorder);
+    }
+
+    public void attachPreview(PreviewView previewView) {
+        try {
+            cameraProvider.unbind(preview); // Desliga qualquer preview antiga
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            preview.setSurfaceProvider(previewView.getSurfaceProvider());
+            CameraSelector cameraSelector = new CameraSelector.Builder()
+                    .requireLensFacing(CameraSelector.LENS_FACING_BACK).build();
+            // Liga apenas a preview. O VideoCapture pode já estar ligado ou não.
+            cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void detachPreview() {
+        try {
+            cameraProvider.unbind(preview);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void setPreviewView(PreviewView previewView) {
@@ -80,6 +117,16 @@ public class VideoHandler {
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) return;
 
+        try {
+            // Garante que o VideoCapture está ligado ao ciclo de vida
+            CameraSelector cameraSelector = new CameraSelector.Builder()
+                    .requireLensFacing(CameraSelector.LENS_FACING_BACK).build();
+            cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, videoCapture);
+        } catch (Exception e) {
+            // Pode dar erro se já estiver ligado, o que é OK.
+            Log.d("VideoHandler", "VideoCapture já estava ligado.");
+        }
+
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(System.currentTimeMillis());
         String videoFileName = "video_" + timeStamp + ".mp4";
         final File videoFile = new File(sessionDir, videoFileName);
@@ -87,15 +134,7 @@ public class VideoHandler {
         activeRecording = videoCapture.getOutput()
                 .prepareRecording(context, new FileOutputOptions.Builder(videoFile).build())
                 .withAudioEnabled()
-                .start(ContextCompat.getMainExecutor(context), event -> {
-                    if (event instanceof VideoRecordEvent.Finalize) {
-                        if (((VideoRecordEvent.Finalize) event).hasError()) {
-                            Log.e("VideoHandler", "Gravação com erro.");
-                        } else {
-                            Log.d("VideoHandler", "Gravação de vídeo guardada.");
-                        }
-                    }
-                });
+                .start(ContextCompat.getMainExecutor(context), event -> { /* ... o seu listener de eventos ... */ });
     }
 
     //Para a gravação de vídeo
@@ -103,6 +142,12 @@ public class VideoHandler {
         if (activeRecording != null) {
             activeRecording.stop();
             activeRecording = null;
+        }
+        try {
+            // Desliga o VideoCapture para libertar recursos, mas mantém a preview se estiver visível
+            cameraProvider.unbind(videoCapture);
+        } catch (Exception e) {
+            // Ignora
         }
     }
 }

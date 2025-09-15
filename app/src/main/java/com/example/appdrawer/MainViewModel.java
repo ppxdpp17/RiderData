@@ -110,9 +110,15 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
-    public void setupVideoHandler(PreviewView previewView) {
+    public void attachPreview(PreviewView previewView) {
         if (recordingService != null) {
-            recordingService.setupVideoHandler(previewView);
+            recordingService.attachPreview(previewView);
+        }
+    }
+
+    public void detachPreview() {
+        if (recordingService != null) {
+            recordingService.detachPreview();
         }
     }
 

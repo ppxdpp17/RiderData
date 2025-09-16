@@ -51,7 +51,11 @@ public class RecordingService extends Service implements LifecycleOwner {
     // --- Variáveis para o Ciclo de Vida e Vídeo ---
     private VideoHandler videoHandler;
     private LifecycleRegistry lifecycleRegistry;
+
+    // --- LÓGICA DE INICIALIZAÇÃO CORRIGIDA ---
+    private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
     private ProcessCameraProvider cameraProvider;
+
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -63,7 +67,6 @@ public class RecordingService extends Service implements LifecycleOwner {
     public void onCreate() {
         super.onCreate();
 
-        // --- Gestão do Ciclo de Vida do Serviço ---
         lifecycleRegistry = new LifecycleRegistry(this);
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE);
 
@@ -71,11 +74,16 @@ public class RecordingService extends Service implements LifecycleOwner {
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
 
-        // Inicializa o CameraProvider
-        ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+        // 1. Obtemos a "promessa" do CameraProvider e guardamo-la.
+        //    A inicialização real acontece em background.
+        cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+
+        // 2. Adicionamos um listener que será executado quando a câmara estiver pronta.
         cameraProviderFuture.addListener(() -> {
             try {
                 cameraProvider = cameraProviderFuture.get();
+                // Assim que o provider está pronto, criamos o VideoHandler.
+                videoHandler = new VideoHandler(this, this, cameraProvider);
             } catch (ExecutionException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -214,12 +222,14 @@ public class RecordingService extends Service implements LifecycleOwner {
 
     // O MapFragment vai passar a sua PreviewView para o serviço
     public void attachPreview(PreviewView previewView) {
-        if (videoHandler == null && cameraProvider != null) {
-            videoHandler = new VideoHandler(this, this, cameraProvider);
-        }
-        if (videoHandler != null) {
-            videoHandler.attachPreview(previewView);
-        }
+        // Adiciona um listener que só será executado quando a câmara estiver pronta.
+        cameraProviderFuture.addListener(() -> {
+            if (videoHandler != null) {
+                // A chamada para ligar a preview agora acontece dentro do listener,
+                // garantindo que a câmara está 100% pronta.
+                videoHandler.attachPreview(previewView);
+            }
+        }, ContextCompat.getMainExecutor(this));
     }
 
     public void detachPreview() {

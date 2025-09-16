@@ -43,19 +43,19 @@ public class RecordingService extends Service implements LifecycleOwner {
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
 
+    // Handlers
     private FileHandler fileHandler;
     private SensorHandler sensorHandler;
     private GPSHandler gpsHandler;
-    private MainViewModel dataListener;
-
-    // --- Variáveis para o Ciclo de Vida e Vídeo ---
     private VideoHandler videoHandler;
+
+    // Listeners e Estado
+    private MainViewModel dataListener;
     private LifecycleRegistry lifecycleRegistry;
 
-    // --- LÓGICA DE INICIALIZAÇÃO CORRIGIDA ---
+    // Lógica da Câmara
     private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
     private ProcessCameraProvider cameraProvider;
-
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -74,20 +74,8 @@ public class RecordingService extends Service implements LifecycleOwner {
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
 
-        // 1. Obtemos a "promessa" do CameraProvider e guardamo-la.
-        //    A inicialização real acontece em background.
+        // Apenas obtemos a "promessa" aqui. Não adicionamos listeners.
         cameraProviderFuture = ProcessCameraProvider.getInstance(this);
-
-        // 2. Adicionamos um listener que será executado quando a câmara estiver pronta.
-        cameraProviderFuture.addListener(() -> {
-            try {
-                cameraProvider = cameraProviderFuture.get();
-                // Assim que o provider está pronto, criamos o VideoHandler.
-                videoHandler = new VideoHandler(this, this, cameraProvider);
-            } catch (ExecutionException | InterruptedException e) {
-                e.printStackTrace();
-            }
-        }, ContextCompat.getMainExecutor(this));
     }
 
     @SuppressLint("ForegroundServiceType")
@@ -221,13 +209,25 @@ public class RecordingService extends Service implements LifecycleOwner {
     // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
 
     // O MapFragment vai passar a sua PreviewView para o serviço
+    // --- O MÉTODO `attachPreview` AGORA CONTÉM TODA A LÓGICA DE INICIALIZAÇÃO ---
     public void attachPreview(PreviewView previewView) {
-        // Adiciona um listener que só será executado quando a câmara estiver pronta.
+        // Se o cameraProvider já estiver pronto, usamos diretamente.
+        // Se não, adicionamos um listener que fará o trabalho assim que estiver pronto.
         cameraProviderFuture.addListener(() -> {
-            if (videoHandler != null) {
-                // A chamada para ligar a preview agora acontece dentro do listener,
-                // garantindo que a câmara está 100% pronta.
+            try {
+                // Este código só corre quando a câmara está 100% pronta
+                cameraProvider = cameraProviderFuture.get();
+
+                // Se o videoHandler ainda não foi criado, cria-o agora.
+                if (videoHandler == null) {
+                    videoHandler = new VideoHandler(this, this, cameraProvider);
+                }
+
+                // Agora que temos a certeza que tudo está inicializado, ligamos a preview.
                 videoHandler.attachPreview(previewView);
+
+            } catch (ExecutionException | InterruptedException e) {
+                e.printStackTrace();
             }
         }, ContextCompat.getMainExecutor(this));
     }

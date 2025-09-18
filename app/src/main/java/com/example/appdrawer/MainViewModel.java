@@ -27,6 +27,9 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import androidx.camera.view.PreviewView;
+import java.lang.ref.WeakReference;
+
 
 public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDataListener, SensorHandler.SensorDataListener {
 
@@ -71,17 +74,12 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     public final LiveData<Boolean> isServiceReady = _isServiceReady;
 
 
+    private WeakReference<PreviewView> pendingPreviewRef = null;
+
     public MainViewModel(@NonNull Application application) {
         super(application);
     }
 
-    //A MainActivity vai chamar este método quando o serviço estiver ligado
-    public void setRecordingService(RecordingService service) {
-        this.recordingService = service;
-        this.recordingService.setDataListener(this);
-        initializeSensorsFromPreferences();
-        _isServiceReady.setValue(true);
-    }
 
     public void toggleAccelerometer(boolean enable) {
         if (recordingService != null) {
@@ -111,12 +109,14 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     //Método para dar ao ViewModel o que ele precisa para o vídeo
     public void attachPreview(PreviewView previewView) {
+        pendingPreviewRef = new WeakReference<>(previewView);
         if (recordingService != null) {
             recordingService.attachPreview(previewView);
         }
     }
 
     public void detachPreview() {
+        if (pendingPreviewRef != null) pendingPreviewRef.clear();
         if (recordingService != null) {
             recordingService.detachPreview();
         }
@@ -149,6 +149,21 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             } catch (Exception e) {
                 _toastMessage.setValue("Erro ao iniciar gravação: " + e.getMessage());
                 e.printStackTrace();
+            }
+        }
+    }
+
+    public void setRecordingService(RecordingService service) {
+        this.recordingService = service;
+        this.recordingService.setDataListener(this);
+        initializeSensorsFromPreferences();
+        _isServiceReady.setValue(true);
+
+        // se houver preview pendente, anexa-a ao service agora
+        if (pendingPreviewRef != null) {
+            PreviewView pv = pendingPreviewRef.get();
+            if (pv != null) {
+                recordingService.attachPreview(pv);
             }
         }
     }

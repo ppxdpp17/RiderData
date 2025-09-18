@@ -29,7 +29,6 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.io.File;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -44,18 +43,18 @@ public class RecordingService extends Service implements LifecycleOwner {
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
 
-    // Handlers
     private FileHandler fileHandler;
     private SensorHandler sensorHandler;
     private GPSHandler gpsHandler;
-    private VideoHandler videoHandler;
-
-    // Estado e Listeners
     private MainViewModel dataListener;
-    private LifecycleRegistry lifecycleRegistry;
 
-    // Lógica da Câmara
+    // --- Variáveis para o Ciclo de Vida e Vídeo ---
+    private VideoHandler videoHandler;
+    private LifecycleRegistry lifecycleRegistry;
+    private ProcessCameraProvider cameraProvider;
+
     private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
+    private PreviewView pendingPreviewView;
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -68,10 +67,27 @@ public class RecordingService extends Service implements LifecycleOwner {
         super.onCreate();
         lifecycleRegistry = new LifecycleRegistry(this);
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE);
+
         fileHandler = FileHandler.getInstance(this);
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
+
+        // Inicializa o CameraProvider e guarda o future para poder reagir mais tarde
         cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+        cameraProviderFuture.addListener(() -> {
+            try {
+                cameraProvider = cameraProviderFuture.get();
+                // Se já tivermos uma preview pendente e ainda não tivermos VideoHandler -> inicializa e anexa
+                if (pendingPreviewView != null) {
+                    ensureVideoHandlerInitialized();
+                    if (videoHandler != null) {
+                        videoHandler.attachPreview(pendingPreviewView);
+                    }
+                }
+            } catch (ExecutionException | InterruptedException e) {
+                e.printStackTrace();
+            }
+        }, ContextCompat.getMainExecutor(this));
     }
 
     @SuppressLint("ForegroundServiceType")
@@ -81,7 +97,7 @@ public class RecordingService extends Service implements LifecycleOwner {
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("RiderData a Recolher Dados")
                 .setContentText("A gravação está ativa em segundo plano.")
-                .setSmallIcon(R.drawable.baseline_sensors_24) // Verifique se o nome do ícone está correto
+                .setSmallIcon(R.drawable.baseline_sensors_24)
                 .build();
 
         startForeground(1, notification);
@@ -194,6 +210,12 @@ public class RecordingService extends Service implements LifecycleOwner {
         }
     }
 
+    private void ensureVideoHandlerInitialized() {
+        if (videoHandler == null && cameraProvider != null) {
+            videoHandler = new VideoHandler(this, this, cameraProvider);
+        }
+    }
+
     @Override
     public void onDestroy() {
         stopSensorAndGpsCollection();
@@ -205,42 +227,59 @@ public class RecordingService extends Service implements LifecycleOwner {
     // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
 
     // O MapFragment vai passar a sua PreviewView para o serviço
-    // --- O MÉTODO `attachPreview` AGORA CONTÉM TODA A LÓGICA DE INICIALIZAÇÃO ---
     public void attachPreview(PreviewView previewView) {
-        cameraProviderFuture.addListener(() -> {
-            try {
-                ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
-                if (videoHandler == null) {
-                    videoHandler = new VideoHandler(this, this, cameraProvider);
-                }
-                videoHandler.linkPreview(previewView);
-            } catch (ExecutionException | InterruptedException e) {
-                e.printStackTrace();
+        // guarda a preview para re-tentar mais tarde se necessário
+        pendingPreviewView = previewView;
+
+        // Se já temos cameraProvider -> garante videoHandler e anexa
+        if (cameraProvider != null) {
+            ensureVideoHandlerInitialized();
+            if (videoHandler != null) {
+                videoHandler.attachPreview(previewView);
             }
-        }, ContextCompat.getMainExecutor(this));
+        } else if (cameraProviderFuture != null) {
+            // regista um listener para quando o provider estiver pronto (caso não esteja)
+            cameraProviderFuture.addListener(() -> {
+                try {
+                    cameraProvider = cameraProviderFuture.get();
+                    ensureVideoHandlerInitialized();
+                    if (videoHandler != null && pendingPreviewView != null) {
+                        videoHandler.attachPreview(pendingPreviewView);
+                    }
+                } catch (ExecutionException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }, ContextCompat.getMainExecutor(this));
+        } else {
+            // fallback: tenta obter o provider outra vez
+            cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+            // repete o mesmo listener (ou podes reutilizar o bloco acima)
+        }
     }
 
     public void detachPreview() {
+        // limpa a preview pendente
+        pendingPreviewView = null;
         if (videoHandler != null) {
-            videoHandler.unlinkPreview();
+            videoHandler.detachPreview();
         }
     }
 
     public void startRecording(File sessionDir, String formattedMetadata) {
         try {
+            // Agora o serviço passa os DOIS argumentos para o FileHandler
             fileHandler.startFileRecording(sessionDir, formattedMetadata);
+
             if (videoHandler != null) {
                 videoHandler.startVideoRecording(sessionDir);
             }
-        } catch (IOException e) {
+        } catch (java.io.IOException e) {
             e.printStackTrace();
         }
     }
 
     public void stopRecording() {
-        if (fileHandler.isRecording()) {
-            fileHandler.stopFileRecording();
-        }
+        fileHandler.stopFileRecording();
         if (videoHandler != null) {
             videoHandler.stopVideoRecording();
         }

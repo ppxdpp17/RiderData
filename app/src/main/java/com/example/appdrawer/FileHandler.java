@@ -21,10 +21,9 @@ public class FileHandler {
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
     private final Context context;
 
-    // A variável que estava a causar o problema
     private final String metadataTemplate;
 
-    // O Construtor agora está CORRIGIDO
+    //cONSTRUTOR
     private FileHandler(Context context) {
         this.context = context.getApplicationContext();
 

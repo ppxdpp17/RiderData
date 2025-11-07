@@ -35,6 +35,7 @@ import java.util.concurrent.ExecutionException;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import android.content.pm.ServiceInfo;
 
 import java.io.File;
 
@@ -100,8 +101,15 @@ public class RecordingService extends Service implements LifecycleOwner {
                 .setSmallIcon(R.drawable.baseline_sensors_24)
                 .build();
 
-        startForeground(1, notification);
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Para Android 10+ (especialmente 12+), temos de especificar os tipos
+            startForeground(1, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA |
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+        } else {
+            // Para versões mais antigas
+            startForeground(1, notification);
+        }        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
         return START_NOT_STICKY;
     }
 

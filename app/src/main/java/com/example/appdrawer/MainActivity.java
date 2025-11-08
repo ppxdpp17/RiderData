@@ -5,7 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.SharedPreferences;
+import android.content.SharedPreferences; // Importar
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,9 +24,6 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-
-import org.osmdroid.config.Configuration;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,18 +33,17 @@ public class MainActivity extends AppCompatActivity {
     private RecordingService recordingService;
     private boolean isServiceBound = false;
 
-    public static final String PREFS_NAME = "AppDrawerPrefs";
-    public static final String KEY_PERMISSIONS_GRANTED_ONCE = "permissions_granted_once";
-
-    //DECLARAÇÃO DO LAUNCHER DE PERMISSÕES
     private ActivityResultLauncher<String[]> permissionLauncher;
 
-    //ARRAY COM TODAS AS PERMISSÕES NECESSÁRIAS
     private final String[] REQUIRED_PERMISSIONS = new String[]{
             Manifest.permission.CAMERA,
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.ACCESS_FINE_LOCATION
     };
+
+    // Nomes para as SharedPreferences (para a lógica de reiniciar)
+    public static final String PREFS_NAME = "AppDrawerPrefs";
+    public static final String KEY_PERMISSIONS_GRANTED_ONCE = "permissions_granted_once";
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
@@ -55,7 +51,6 @@ public class MainActivity extends AppCompatActivity {
             RecordingService.LocalBinder binder = (RecordingService.LocalBinder) service;
             recordingService = binder.getService();
             isServiceBound = true;
-            // Informa o ViewModel que o serviço está pronto
             if (mainViewModel != null) {
                 mainViewModel.setRecordingService(recordingService);
             }
@@ -71,8 +66,26 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // --- 3. INICIALIZAÇÃO DO LAUNCHER ---
-        // O launcher é inicializado aqui, antes de onCreate
+        // --- 1. Inicializar o Launcher de Permissões ---
+        // Fazemos isto primeiro, antes de qualquer lógica
+        initializePermissionLauncher();
+
+        // --- 2. Mostrar a UI (o ecrã) ---
+        // É crucial chamar setContentView() ANTES de pedir permissões
+        // para que o utilizador veja a app.
+        setupFullscreen();
+        setContentView(R.layout.activity_main);
+        setupNavigation();
+
+        // --- 3. Preparar o ViewModel ---
+        mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
+
+        // --- 4. Pedir Permissões ---
+        // A chamada ao serviço foi REMOVIDA daqui
+        askForPermissions();
+    }
+
+    private void initializePermissionLauncher() {
         permissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestMultiplePermissions(),
                 permissions -> {
@@ -85,11 +98,12 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (allGranted) {
+                        // Permissões foram dadas
                         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
                         boolean alreadyGrantedOnce = prefs.getBoolean(KEY_PERMISSIONS_GRANTED_ONCE, false);
 
                         if (!alreadyGrantedOnce) {
-                            // Se é a PRIMEIRA VEZ que as permissões são dadas, reinicia a app
+                            // Se é a PRIMEIRA VEZ, reinicia a app
                             prefs.edit().putBoolean(KEY_PERMISSIONS_GRANTED_ONCE, true).apply();
                             restartApp();
                         } else {
@@ -100,31 +114,6 @@ public class MainActivity extends AppCompatActivity {
                         Toast.makeText(this, "As permissões são necessárias para a aplicação funcionar.", Toast.LENGTH_LONG).show();
                     }
                 });
-
-        // --- Código do Modo Fullscreen ---
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowInsetsControllerCompat windowInsetsController =
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
-        windowInsetsController.setSystemBarsBehavior(
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        );
-
-        setContentView(R.layout.activity_main);
-
-        // --- Configuração da Navegação ---
-        BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.nav_host_fragment);
-        NavController navController = navHostFragment.getNavController();
-        NavigationUI.setupWithNavController(navView, navController);
-
-        // --- Inicialização do ViewModel e Serviço ---
-        mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
-        askForPermissions();
-        Intent intent = new Intent(this, RecordingService.class);
-        startService(intent);
-        bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
 
     private void askForPermissions() {
@@ -134,7 +123,6 @@ public class MainActivity extends AppCompatActivity {
                 permissionsToRequest.add(permission);
             }
         }
-        // Para Android 13 (API 33) ou superior, também pedimos a de notificações
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS);
@@ -145,15 +133,44 @@ public class MainActivity extends AppCompatActivity {
             // Se faltam permissões, lançamos o pedido
             permissionLauncher.launch(permissionsToRequest.toArray(new String[0]));
         } else {
+            // --- MUDANÇA PRINCIPAL ---
             // Se já temos todas as permissões, iniciamos o serviço imediatamente
             startAndBindService();
         }
     }
 
+    // Este método agora só é chamado DEPOIS de as permissões estarem confirmadas
     private void startAndBindService() {
         Intent intent = new Intent(this, RecordingService.class);
-        startService(intent);
-        bindService(intent, connection, Context.BIND_AUTO_CREATE);
+        startService(intent); // Inicia o serviço para `startForeground`
+        bindService(intent, connection, Context.BIND_AUTO_CREATE); // Liga-se a ele
+    }
+
+    private void restartApp() {
+        Toast.makeText(this, "Permissões concedidas. A reiniciar a aplicação...", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        System.exit(0);
+    }
+
+    // --- Métodos de UI (sem alterações) ---
+    private void setupFullscreen() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+        windowInsetsController.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        );
+    }
+
+    private void setupNavigation() {
+        BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);
+        NavController navController = navHostFragment.getNavController();
+        NavigationUI.setupWithNavController(navView, navController);
     }
 
     @Override
@@ -163,13 +180,5 @@ public class MainActivity extends AppCompatActivity {
             unbindService(connection);
             isServiceBound = false;
         }
-    }
-
-    private void restartApp() {
-        Toast.makeText(this, "Permissões concedidas. A reiniciar a aplicação...", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        System.exit(0);
     }
 }

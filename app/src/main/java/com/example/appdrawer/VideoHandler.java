@@ -1,15 +1,15 @@
 package com.example.appdrawer;
 
-import android.Manifest; // Importar
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.pm.PackageManager; // Importar
+import android.content.pm.PackageManager;
 import android.util.Log;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.video.FileOutputOptions;
-import androidx.camera.video.PendingRecording; // Importar
+import androidx.camera.video.PendingRecording;
 import androidx.camera.video.Quality;
 import androidx.camera.video.QualitySelector;
 import androidx.camera.video.Recorder;
@@ -26,18 +26,22 @@ import java.util.Locale;
 public class VideoHandler {
 
     private final Context context;
-    private final LifecycleOwner lifecycleOwner;
+    private final LifecycleOwner serviceLifecycleOwner; // Ciclo de vida do Serviço
     private final ProcessCameraProvider cameraProvider;
 
     private final Preview preview;
     private final VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
 
-    public VideoHandler(Context context, LifecycleOwner lifecycleOwner, ProcessCameraProvider cameraProvider) {
+    // Flag para garantir que ligamos a câmara ao serviço apenas UMA VEZ
+    private boolean isCameraBoundToService = false;
+
+    public VideoHandler(Context context, LifecycleOwner serviceLifecycleOwner, ProcessCameraProvider cameraProvider) {
         this.context = context;
-        this.lifecycleOwner = lifecycleOwner;
+        this.serviceLifecycleOwner = serviceLifecycleOwner;
         this.cameraProvider = cameraProvider;
 
+        // 1. Criar os "casos de uso" (são apenas objetos)
         preview = new Preview.Builder().build();
         Recorder recorder = new Recorder.Builder()
                 .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
@@ -45,28 +49,46 @@ public class VideoHandler {
         videoCapture = VideoCapture.withOutput(recorder);
     }
 
-    public void linkPreview(PreviewView previewView) {
+    // Método chamado pelo Serviço para ligar a câmara ao seu próprio ciclo de vida
+    // Isto mantém a câmara viva em segundo plano
+    private void bindCameraToServiceLifecycle() {
+        if (isCameraBoundToService) return; // Já está ligado
+
         try {
-            cameraProvider.unbindAll();
-            preview.setSurfaceProvider(previewView.getSurfaceProvider());
+            Log.d("VideoHandler", "Ligando a câmara ao ciclo de vida do Serviço.");
+            cameraProvider.unbindAll(); // Limpa tudo antes da primeira ligação
+
             CameraSelector cameraSelector = new CameraSelector.Builder()
                     .requireLensFacing(CameraSelector.LENS_FACING_BACK).build();
-            cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, videoCapture);
+
+            // Liga AMBOS (Preview e VideoCapture) ao ciclo de vida do SERVIÇO
+            cameraProvider.bindToLifecycle(serviceLifecycleOwner, cameraSelector, preview, videoCapture);
+            isCameraBoundToService = true;
+
         } catch (Exception e) {
-            Log.e("VideoHandler", "Falha ao ligar a preview", e);
+            Log.e("VideoHandler", "Falha ao ligar câmara ao serviço", e);
         }
     }
 
-    public void unlinkPreview() {
-        try {
-            cameraProvider.unbindAll();
-        } catch (Exception e) {
-            Log.e("VideoHandler", "Falha ao desligar a preview", e);
-        }
+    // Método chamado em onResume() do Fragmento
+    public void linkPreviewToFragment(PreviewView previewView) {
+        // 1. Garante que a câmara está ligada ao serviço
+        bindCameraToServiceLifecycle();
+
+        // 2. Apenas liga a SUPERFÍCIE da UI ao caso de uso "Preview" (que já existe)
+        Log.d("VideoHandler", "Ligando a preview do Fragmento.");
+        preview.setSurfaceProvider(previewView.getSurfaceProvider());
     }
 
-    // --- MÉTODO startVideoRecording() CORRIGIDO ---
-    @SuppressLint("MissingPermission") // Vamos verificar a permissão manualmente
+    // Método chamado em onPause() do Fragmento
+    public void unlinkPreviewFromFragment() {
+        // Apenas desliga a SUPERFÍCIE, NUNCA chama unbindAll()
+        Log.d("VideoHandler", "Desligando a preview do Fragmento.");
+        preview.setSurfaceProvider(null);
+    }
+
+    // O método de gravação agora é muito mais simples
+    @SuppressLint("MissingPermission")
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) {
             Log.e("VideoHandler", "VideoCapture não está inicializado!");
@@ -78,20 +100,15 @@ public class VideoHandler {
         final File videoFile = new File(sessionDir, videoFileName);
 
         FileOutputOptions fileOutputOptions = new FileOutputOptions.Builder(videoFile).build();
-
-        // 1. Prepara a gravação, mas não a inicia
         PendingRecording pendingRecording = videoCapture.getOutput()
                 .prepareRecording(context, fileOutputOptions);
 
-        // 2. VERIFICA A PERMISSÃO DE ÁUDIO ANTES DE A ATIVAR
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             pendingRecording.withAudioEnabled();
         } else {
-            // Se não tiver permissão, grava vídeo sem áudio em vez de crashar
             Log.w("VideoHandler", "Permissão RECORD_AUDIO não concedida. Gravando vídeo sem áudio.");
         }
 
-        // 3. Inicia a gravação
         activeRecording = pendingRecording.start(ContextCompat.getMainExecutor(context), event -> {
             if (event instanceof VideoRecordEvent.Finalize) {
                 VideoRecordEvent.Finalize finalizeEvent = (VideoRecordEvent.Finalize) event;
@@ -101,6 +118,7 @@ public class VideoHandler {
                     Log.d("VideoHandler", "Gravação de vídeo guardada em: " + videoFile.getAbsolutePath());
                 }
             }
+
         });
     }
 
@@ -109,5 +127,6 @@ public class VideoHandler {
             activeRecording.stop();
             activeRecording = null;
         }
+        // NÃO desligamos o videoCapture. Ele fica ligado ao serviço até o serviço ser destruído.
     }
 }

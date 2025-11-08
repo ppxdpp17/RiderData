@@ -6,56 +6,50 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.hardware.SensorManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.camera.core.CameraSelector;
-import androidx.camera.core.Preview;
-
+import androidx.annotation.Nullable;
 import androidx.camera.lifecycle.ProcessCameraProvider;
-import androidx.camera.video.FileOutputOptions;
-import androidx.camera.video.QualitySelector;
-import androidx.camera.video.Recorder;
-import androidx.camera.video.Recording;
-import androidx.camera.video.VideoRecordEvent;
 import androidx.camera.view.PreviewView;
+import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
+
 import com.google.common.util.concurrent.ListenableFuture;
+
 import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
+import java.io.IOException; // Importar
 import java.util.concurrent.ExecutionException;
 
-import androidx.annotation.Nullable;
-import androidx.core.app.NotificationCompat;
-import android.content.pm.ServiceInfo;
-
-import java.io.File;
 
 public class RecordingService extends Service implements LifecycleOwner {
 
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
 
+    // Handlers
     private FileHandler fileHandler;
     private SensorHandler sensorHandler;
     private GPSHandler gpsHandler;
-    private MainViewModel dataListener;
-
-    // --- Variáveis para o Ciclo de Vida e Vídeo ---
     private VideoHandler videoHandler;
-    private LifecycleRegistry lifecycleRegistry;
-    private ProcessCameraProvider cameraProvider;
 
+    // Estado e Listeners
+    private MainViewModel dataListener;
+    private LifecycleRegistry lifecycleRegistry;
+    private PowerManager.WakeLock wakeLock; // Para manter o CPU acordado
+
+    // Lógica da Câmara
     private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
-    private PreviewView pendingPreviewView;
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -63,6 +57,7 @@ public class RecordingService extends Service implements LifecycleOwner {
         }
     }
 
+    @SuppressLint("InvalidWakeLockTag")
     @Override
     public void onCreate() {
         super.onCreate();
@@ -73,22 +68,15 @@ public class RecordingService extends Service implements LifecycleOwner {
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
 
-        // Inicializa o CameraProvider e guarda o future para poder reagir mais tarde
+        // Inicializar o CameraProvider (sem listeners aqui, é mais simples)
         cameraProviderFuture = ProcessCameraProvider.getInstance(this);
-        cameraProviderFuture.addListener(() -> {
-            try {
-                cameraProvider = cameraProviderFuture.get();
-                // Se já tivermos uma preview pendente e ainda não tivermos VideoHandler -> inicializa e anexa
-                if (pendingPreviewView != null) {
-                    ensureVideoHandlerInitialized();
-                    if (videoHandler != null) {
-                        videoHandler.linkPreview(pendingPreviewView);
-                    }
-                }
-            } catch (ExecutionException | InterruptedException e) {
-                e.printStackTrace();
-            }
-        }, ContextCompat.getMainExecutor(this));
+
+        // Inicializar o WakeLock
+        PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+        if (powerManager != null) {
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RiderData::RecordingWakeLock");
+            wakeLock.setReferenceCounted(false);
+        }
     }
 
     @SuppressLint("ForegroundServiceType")
@@ -218,89 +206,81 @@ public class RecordingService extends Service implements LifecycleOwner {
         }
     }
 
-    private void ensureVideoHandlerInitialized() {
-        if (videoHandler == null && cameraProvider != null) {
-            videoHandler = new VideoHandler(this, this, cameraProvider);
-        }
-    }
-
     @Override
     public void onDestroy() {
-        stopSensorAndGpsCollection();
-        Toast.makeText(this, "Serviço de gravação parado.", Toast.LENGTH_SHORT).show();
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY);
         super.onDestroy();
+        stopSensorAndGpsCollection();
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release(); // Garantia de libertação
+        }
+        if (cameraProviderFuture.isDone()) {
+            try {
+                cameraProviderFuture.get().unbindAll(); // Desliga a câmara quando o serviço é destruído
+            } catch (Exception e) { /* ignora */ }
+        }
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY);
     }
 
     // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
 
     // O MapFragment vai passar a sua PreviewView para o serviço
     public void attachPreview(PreviewView previewView) {
-        // guarda a preview para re-tentar mais tarde se necessário
-        pendingPreviewView = previewView;
+        // Adiciona um listener que só corre quando a câmara está pronta
+        cameraProviderFuture.addListener(() -> {
+            try {
+                ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
 
-        // Se já temos cameraProvider -> garante videoHandler e anexa
-        if (cameraProvider != null) {
-            ensureVideoHandlerInitialized();
-            if (videoHandler != null) {
-                videoHandler.linkPreview(previewView); // <-- NOME CORRIGIDO
+                // Se o videoHandler não existe, cria-o
+                if (videoHandler == null) {
+                    videoHandler = new VideoHandler(this, this, cameraProvider);
+                }
+
+                // Liga a UI (o fragmento) à preview
+                videoHandler.linkPreviewToFragment(previewView);
+
+            } catch (ExecutionException | InterruptedException e) {
+                e.printStackTrace();
             }
-        } else if (cameraProviderFuture != null) {
-            // regista um listener para quando o provider estiver pronto (caso não esteja)
-            cameraProviderFuture.addListener(() -> {
-                try {
-                    cameraProvider = cameraProviderFuture.get();
-                    ensureVideoHandlerInitialized();
-                    if (videoHandler != null && pendingPreviewView != null) {
-                        videoHandler.linkPreview(pendingPreviewView); // <-- NOME CORRIGIDO
-                    }
-                } catch (ExecutionException | InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }, ContextCompat.getMainExecutor(this));
-        } else {
-            // fallback: tenta obter o provider outra vez
-            cameraProviderFuture = ProcessCameraProvider.getInstance(this);
-            // repete o mesmo listener
-            cameraProviderFuture.addListener(() -> {
-                try {
-                    cameraProvider = cameraProviderFuture.get();
-                    ensureVideoHandlerInitialized();
-                    if (videoHandler != null && pendingPreviewView != null) {
-                        videoHandler.linkPreview(pendingPreviewView); // <-- NOME CORRIGIDO
-                    }
-                } catch (ExecutionException | InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }, ContextCompat.getMainExecutor(this));
-        }
+        }, ContextCompat.getMainExecutor(this));
     }
 
     public void detachPreview() {
-        // limpa a preview pendente
-        pendingPreviewView = null;
         if (videoHandler != null) {
-            videoHandler.unlinkPreview(); // <-- NOME CORRIGIDO
+            // Apenas desliga a UI, não "mata" a câmara
+            videoHandler.unlinkPreviewFromFragment();
         }
     }
 
     public void startRecording(File sessionDir, String formattedMetadata) {
         try {
-            // Agora o serviço passa os DOIS argumentos para o FileHandler
             fileHandler.startFileRecording(sessionDir, formattedMetadata);
-
             if (videoHandler != null) {
                 videoHandler.startVideoRecording(sessionDir);
             }
-        } catch (java.io.IOException e) {
+
+            // Adquire o WakeLock
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire();
+                Log.d("RecordingService", "WakeLock adquirido.");
+            }
+
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     public void stopRecording() {
-        fileHandler.stopFileRecording();
+        if (fileHandler.isRecording()) { // Verifica se está a gravar antes de parar
+            fileHandler.stopFileRecording();
+        }
         if (videoHandler != null) {
             videoHandler.stopVideoRecording();
+        }
+
+        // Liberta o WakeLock
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+            Log.d("RecordingService", "WakeLock libertado.");
         }
     }
 

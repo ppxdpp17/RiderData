@@ -82,7 +82,7 @@ public class RecordingService extends Service implements LifecycleOwner {
                 if (pendingPreviewView != null) {
                     ensureVideoHandlerInitialized();
                     if (videoHandler != null) {
-                        videoHandler.attachPreview(pendingPreviewView);
+                        videoHandler.linkPreview(pendingPreviewView);
                     }
                 }
             } catch (ExecutionException | InterruptedException e) {
@@ -243,7 +243,7 @@ public class RecordingService extends Service implements LifecycleOwner {
         if (cameraProvider != null) {
             ensureVideoHandlerInitialized();
             if (videoHandler != null) {
-                videoHandler.attachPreview(previewView);
+                videoHandler.linkPreview(previewView); // <-- NOME CORRIGIDO
             }
         } else if (cameraProviderFuture != null) {
             // regista um listener para quando o provider estiver pronto (caso não esteja)
@@ -252,7 +252,7 @@ public class RecordingService extends Service implements LifecycleOwner {
                     cameraProvider = cameraProviderFuture.get();
                     ensureVideoHandlerInitialized();
                     if (videoHandler != null && pendingPreviewView != null) {
-                        videoHandler.attachPreview(pendingPreviewView);
+                        videoHandler.linkPreview(pendingPreviewView); // <-- NOME CORRIGIDO
                     }
                 } catch (ExecutionException | InterruptedException e) {
                     e.printStackTrace();
@@ -261,7 +261,18 @@ public class RecordingService extends Service implements LifecycleOwner {
         } else {
             // fallback: tenta obter o provider outra vez
             cameraProviderFuture = ProcessCameraProvider.getInstance(this);
-            // repete o mesmo listener (ou podes reutilizar o bloco acima)
+            // repete o mesmo listener
+            cameraProviderFuture.addListener(() -> {
+                try {
+                    cameraProvider = cameraProviderFuture.get();
+                    ensureVideoHandlerInitialized();
+                    if (videoHandler != null && pendingPreviewView != null) {
+                        videoHandler.linkPreview(pendingPreviewView); // <-- NOME CORRIGIDO
+                    }
+                } catch (ExecutionException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }, ContextCompat.getMainExecutor(this));
         }
     }
 
@@ -269,7 +280,7 @@ public class RecordingService extends Service implements LifecycleOwner {
         // limpa a preview pendente
         pendingPreviewView = null;
         if (videoHandler != null) {
-            videoHandler.detachPreview();
+            videoHandler.unlinkPreview(); // <-- NOME CORRIGIDO
         }
     }
 

@@ -60,68 +60,63 @@ public class MapFragment extends Fragment {
 
         //O OnClickListener apenas delega a ação para o ViewModel
         fabRecord.setOnClickListener(v -> {
+            Boolean isServiceReady = mainViewModel.isServiceReady.getValue();
             Boolean isCurrentlyRecording = mainViewModel.isRecording.getValue();
+
+            // Se o serviço ainda não estiver pronto, não deixamos iniciar/parar
+            if (isServiceReady == null || !isServiceReady) {
+                Toast.makeText(getContext(), "O serviço ainda não está pronto.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             if (isCurrentlyRecording != null && isCurrentlyRecording) {
+                // Se já está a gravar -> parar
                 mainViewModel.stopRecording();
             } else {
+                // Se não está a gravar -> iniciar
                 mainViewModel.startRecording();
             }
         });
     }
 
     private void setupObservers() {
+        // começa desactivado até o serviço estar pronto
         fabRecord.setEnabled(false);
 
-        // NOVO: Observador para o estado do serviço
+        // ativa/desativa o botão quando o serviço fica pronto
         mainViewModel.isServiceReady.observe(getViewLifecycleOwner(), isReady -> {
-            if (isReady) {
-                // Ativa o botão de gravação
-                fabRecord.setEnabled(true);
-            }
+            fabRecord.setEnabled(isReady != null && isReady);
         });
 
-        //Observa o estado da gravação para mudar o ícone do botão
+        // actualiza o ícone do botão conforme o estado da gravação
         mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
-            if (isRecording) {
-                fabRecord.setImageResource(R.drawable.outline_autostop_24);
+            if (isRecording != null && isRecording) {
+                fabRecord.setImageResource(R.drawable.stopbtn); // icon de stop
             } else {
-                fabRecord.setImageResource(R.drawable.outline_blur_short_24);
+                fabRecord.setImageResource(R.drawable.startbtn); // icon de start
             }
         });
 
-        //Observa as atualizações de localização
+        // restantes observers (localização, navegação, toast)
         mainViewModel.locationData.observe(getViewLifecycleOwner(), this::updateMapAndSpeed);
 
-        //Observa o evento de navegação
         mainViewModel.navigateToDataFragment.observe(getViewLifecycleOwner(), sessionPath -> {
             if (sessionPath != null) {
                 MapFragmentDirections.ActionMapFragmentToDataFragment action =
                         MapFragmentDirections.actionMapFragmentToDataFragment(sessionPath);
-                NavHostFragment.findNavController(this).navigate((NavDirections) action);
-                mainViewModel.onDataFragmentNavigationComplete(); //Avisa o ViewModel que a navegação foi feita
+                NavHostFragment.findNavController(this).navigate(action);
+                mainViewModel.onDataFragmentNavigationComplete();
             }
         });
 
-        //Observa as mensagens Toast
         mainViewModel.toastMessage.observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
                 Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
                 mainViewModel.onToastMessageShown();
             }
         });
-
-        mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
-            if (isRecording) {
-                fabRecord.setImageResource(R.drawable.stopbtn);
-            } else {
-                fabRecord.setImageResource(R.drawable.startbtn);
-            }
-            // Garante que o botão está clicável se não estiver a gravar E o serviço estiver pronto
-            if(mainViewModel.isServiceReady.getValue() != null && mainViewModel.isServiceReady.getValue()){
-                fabRecord.setEnabled(true);
-            }
-        });
     }
+
 
     private void updateMapAndSpeed(Location location) {
         if (location == null) return;

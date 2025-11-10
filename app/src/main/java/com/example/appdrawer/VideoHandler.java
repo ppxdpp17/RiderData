@@ -51,7 +51,7 @@ public class VideoHandler {
 
     // Método chamado pelo Serviço para ligar a câmara ao seu próprio ciclo de vida
     // Isto mantém a câmara viva em segundo plano
-    private void bindCameraToServiceLifecycle() {
+    public void bindCameraToServiceLifecycle() {
         if (isCameraBoundToService) return; // Já está ligado
 
         try {

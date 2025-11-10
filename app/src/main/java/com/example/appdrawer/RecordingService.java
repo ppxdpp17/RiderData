@@ -4,7 +4,9 @@ import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
+import android.app.TaskStackBuilder;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.hardware.SensorManager;
@@ -50,6 +52,8 @@ public class RecordingService extends Service implements LifecycleOwner {
 
     // Lógica da Câmara
     private ListenableFuture<ProcessCameraProvider> cameraProviderFuture;
+    private File currentSessionDir = null;
+
 
     public class LocalBinder extends Binder {
         RecordingService getService() {
@@ -82,24 +86,12 @@ public class RecordingService extends Service implements LifecycleOwner {
     @SuppressLint("ForegroundServiceType")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // Apenas garante que o channel existe. NÃO chames startForeground aqui.
         createNotificationChannel();
-        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("RiderData a Recolher Dados")
-                .setContentText("A gravação está ativa em segundo plano.")
-                .setSmallIcon(R.drawable.baseline_sensors_24)
-                .build();
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Para Android 10+ (especialmente 12+), temos de especificar os tipos
-            startForeground(1, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA |
-                            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-        } else {
-            // Para versões mais antigas
-            startForeground(1, notification);
-        }        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
         return START_NOT_STICKY;
     }
+
 
     @Nullable
     @Override
@@ -211,15 +203,18 @@ public class RecordingService extends Service implements LifecycleOwner {
         super.onDestroy();
         stopSensorAndGpsCollection();
         if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release(); // Garantia de libertação
+            wakeLock.release();
         }
         if (cameraProviderFuture.isDone()) {
             try {
-                cameraProviderFuture.get().unbindAll(); // Desliga a câmara quando o serviço é destruído
+                cameraProviderFuture.get().unbindAll();
             } catch (Exception e) { /* ignora */ }
         }
+        // garante remover notificação
+        stopForeground(true);
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY);
     }
+
 
     // --- MÉTODOS PÚBLICOS PARA O VIEWMODEL CHAMAR ---
 
@@ -253,12 +248,36 @@ public class RecordingService extends Service implements LifecycleOwner {
 
     public void startRecording(File sessionDir, String formattedMetadata) {
         try {
+            this.currentSessionDir = sessionDir;
             fileHandler.startFileRecording(sessionDir, formattedMetadata);
+
+            // Assegura que o VideoHandler está criado e ligado ao lifecycle do serviço
+            if (videoHandler == null && cameraProviderFuture.isDone()) {
+                try {
+                    ProcessCameraProvider cp = cameraProviderFuture.get();
+                    videoHandler = new VideoHandler(this, this, cp);
+                    // liga a câmara ao lifecycle do serviço (sem preview UI)
+                    // expõe um método público em VideoHandler para bind sem preview, ou chama internamente:
+                    // (exemplo: videoHandler.bindCameraToServiceLifecycle();)
+                    // Se bindCameraToServiceLifecycle() for private, torna-o package-private/público.
+                    videoHandler.bindCameraToServiceLifecycle(); // torna este método acessível
+                } catch (Exception e) { /* ignora */ }
+            }
+
             if (videoHandler != null) {
                 videoHandler.startVideoRecording(sessionDir);
             }
 
-            // Adquire o WakeLock
+            // NOTIFICAÇÃO: só enquanto grava
+            Notification notification = buildRecordingNotification();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(1, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(1, notification);
+            }
+
             if (wakeLock != null && !wakeLock.isHeld()) {
                 wakeLock.acquire();
                 Log.d("RecordingService", "WakeLock adquirido.");
@@ -269,20 +288,49 @@ public class RecordingService extends Service implements LifecycleOwner {
         }
     }
 
+
     public void stopRecording() {
-        if (fileHandler.isRecording()) { // Verifica se está a gravar antes de parar
+        if (fileHandler.isRecording()) {
             fileHandler.stopFileRecording();
         }
         if (videoHandler != null) {
             videoHandler.stopVideoRecording();
         }
 
-        // Liberta o WakeLock
         if (wakeLock != null && wakeLock.isHeld()) {
             wakeLock.release();
             Log.d("RecordingService", "WakeLock libertado.");
         }
+
+        // Remove a notificação ao parar a gravação
+        stopForeground(true);
     }
+
+
+    private Notification buildRecordingNotification() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra("navigate_to", "map"); // sinaliza para abrir o mapa
+        // Use TaskStackBuilder para back stack consistente
+        PendingIntent pendingIntent = TaskStackBuilder.create(this)
+                .addNextIntentWithParentStack(intent)
+                .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("RiderData — gravação ativa")
+                .setContentText("Toque para abrir o mapa")
+                .setSmallIcon(R.drawable.baseline_sensors_24)
+                .setContentIntent(pendingIntent)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true); // impede swipe para matar
+
+        return builder.build();
+    }
+
+    public File getCurrentSessionDir() {
+        return currentSessionDir;
+    }
+
+
 
     @NonNull
     @Override

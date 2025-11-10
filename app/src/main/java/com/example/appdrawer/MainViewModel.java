@@ -126,26 +126,22 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     public void startRecording() {
         if (recordingService == null) return;
 
+        // NOVO: se o serviço já está a gravar, não tentamos iniciar outra vez
+        if (recordingService.isRecording()) {
+            _toastMessage.setValue("Uma gravação já está em curso.");
+            _isRecording.setValue(true); // garante consistência da UI
+            return;
+        }
+
         currentSessionDir = createSessionDirectory();
         if (currentSessionDir != null) {
             try {
-                // Resetar contadores (esta parte fica igual)
-                accelSampleCount = gyroSampleCount = ahrsSampleCount = gpsSampleCount = 0;
-                accelStartTime = gyroStartTime = ahrsStartTime = gpsStartTime = 0;
-                accelEndTime = gyroEndTime = ahrsEndTime = gpsEndTime = 0;
-
-                // --- LÓGICA CORRIGIDA ---
-                // 1. Pede o template de metadados ao serviço
+                // ... resto do teu código existente para iniciar ...
                 String metadataTemplate = recordingService.getMetadataTemplate();
-                // 2. Formata o template com os valores iniciais
                 String initialMetadata = String.format(metadataTemplate, "calculating...", "calculating...", "calculating...", "calculating...");
-
-                // Chama o método unificado de start no serviço
                 recordingService.startRecording(currentSessionDir, initialMetadata);
-
                 _isRecording.setValue(true);
                 _toastMessage.setValue("Gravação iniciada");
-
             } catch (Exception e) {
                 _toastMessage.setValue("Erro ao iniciar gravação: " + e.getMessage());
                 e.printStackTrace();
@@ -153,11 +149,22 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         }
     }
 
+
     public void setRecordingService(RecordingService service) {
         this.recordingService = service;
         this.recordingService.setDataListener(this);
         initializeSensorsFromPreferences();
         _isServiceReady.setValue(true);
+
+        // **IMPORTANTE**: sincronizar o estado actual da gravação
+        boolean serviceRecording = recordingService.isRecording();
+        _isRecording.setValue(serviceRecording);
+
+        // Se o serviço estiver a gravar, recupera o sessionDir (para poder parar / navegar)
+        File svcDir = recordingService.getCurrentSessionDir();
+        if (svcDir != null) {
+            currentSessionDir = svcDir;
+        }
 
         // se houver preview pendente, anexa-a ao service agora
         if (pendingPreviewRef != null) {
@@ -167,6 +174,7 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             }
         }
     }
+
 
     public void stopRecording() {
         if (recordingService == null) return;

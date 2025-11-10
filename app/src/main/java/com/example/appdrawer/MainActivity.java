@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -32,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
     private MainViewModel mainViewModel;
     private RecordingService recordingService;
     private boolean isServiceBound = false;
+    private NavController navController;
+
 
     private ActivityResultLauncher<String[]> permissionLauncher;
 
@@ -76,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
         setupFullscreen();
         setContentView(R.layout.activity_main);
         setupNavigation();
+        handleIntentNavigation(getIntent());
 
         // --- 3. Preparar o ViewModel ---
         mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
@@ -142,9 +146,14 @@ public class MainActivity extends AppCompatActivity {
     // Este método agora só é chamado DEPOIS de as permissões estarem confirmadas
     private void startAndBindService() {
         Intent intent = new Intent(this, RecordingService.class);
-        startService(intent); // Inicia o serviço para `startForeground`
-        bindService(intent, connection, Context.BIND_AUTO_CREATE); // Liga-se a ele
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent); // importante para services que podem virar foreground
+        } else {
+            startService(intent);
+        }
+        bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
+
 
     private void restartApp() {
         Toast.makeText(this, "Permissões concedidas. A reiniciar a aplicação...", Toast.LENGTH_SHORT).show();
@@ -169,9 +178,10 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView navView = findViewById(R.id.bottom_nav_view);
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment);
-        NavController navController = navHostFragment.getNavController();
+        navController = navHostFragment.getNavController();
         NavigationUI.setupWithNavController(navView, navController);
     }
+
 
     @Override
     protected void onDestroy() {
@@ -181,4 +191,27 @@ public class MainActivity extends AppCompatActivity {
             isServiceBound = false;
         }
     }
+
+    private void handleIntentNavigation(Intent intent) {
+        if (intent == null) return;
+        String navTarget = intent.getStringExtra("navigate_to");
+        if ("map".equals(navTarget) && navController != null) {
+            try {
+                // Substitui R.id.mapFragment pelo id real do teu destino no nav_graph
+                navController.navigate(R.id.mapFragment);
+            } catch (IllegalArgumentException e) {
+                // Se o id não existir (ex: o teu id é outro), regista aqui
+                Log.w("MainActivity", "Destino de navegação 'mapFragment' não encontrado. Substitui pelo id correto.");
+            }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntentNavigation(intent);
+    }
+
+
 }

@@ -138,7 +138,7 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
             try {
                 // ... resto do teu código existente para iniciar ...
                 String metadataTemplate = recordingService.getMetadataTemplate();
-                String initialMetadata = String.format(metadataTemplate, "calculating...", "calculating...", "calculating...", "calculating...");
+                String initialMetadata = String.format(metadataTemplate, "400 Hz", "400Hz", "200Hz", "1Hz");
                 recordingService.startRecording(currentSessionDir, initialMetadata);
                 _isRecording.setValue(true);
                 _toastMessage.setValue("Gravação iniciada");

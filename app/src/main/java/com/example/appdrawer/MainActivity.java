@@ -200,8 +200,7 @@ public class MainActivity extends AppCompatActivity {
                 // Substitui R.id.mapFragment pelo id real do teu destino no nav_graph
                 navController.navigate(R.id.mapFragment);
             } catch (IllegalArgumentException e) {
-                // Se o id não existir (ex: o teu id é outro), regista aqui
-                Log.w("MainActivity", "Destino de navegação 'mapFragment' não encontrado. Substitui pelo id correto.");
+                Log.w("MainActivity", "Destino de navegação 'mapFragment' não encontrado.");
             }
         }
     }

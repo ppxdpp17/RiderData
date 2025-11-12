@@ -234,6 +234,12 @@ public class RecordingService extends Service implements LifecycleOwner {
                 // Liga a UI (o fragmento) à preview
                 videoHandler.linkPreviewToFragment(previewView);
 
+                // --- SINAL VERDE ---
+                // Avisa o ViewModel que a câmara está 100% pronta e o videoHandler existe.
+                if (dataListener != null) {
+                    dataListener.onCameraReady(); // Este é o novo sinal
+                }
+
             } catch (ExecutionException | InterruptedException e) {
                 e.printStackTrace();
             }
@@ -249,32 +255,20 @@ public class RecordingService extends Service implements LifecycleOwner {
 
     public void startRecording(File sessionDir, String formattedMetadata) {
         try {
-            this.currentSessionDir = sessionDir;
-
-            // --- CORREÇÃO IMPORTANTE ---
-            // 1. Crie o canal AQUI, antes de construir a notificação.
+            // --- CORREÇÃO DO CRASH ---
+            // 1. Criar o canal ANTES de construir a notificação.
             createNotificationChannel();
+            // -------------------------
 
-            // 2. Construa a notificação
-            Notification notification = buildRecordingNotification();
-
-            // 3. Chame o startForeground PRIMEIRO
-            // Isto "promove" o serviço e mostra a notificação
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(1, notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-            } else {
-                startForeground(1, notification);
-            }
-
-            // 4. AGORA, comece a gravar
+            this.currentSessionDir = sessionDir;
             fileHandler.startFileRecording(sessionDir, formattedMetadata);
 
+            // Assegura que o VideoHandler está criado e ligado ao lifecycle do serviço
             if (videoHandler == null && cameraProviderFuture.isDone()) {
                 try {
                     ProcessCameraProvider cp = cameraProviderFuture.get();
                     videoHandler = new VideoHandler(this, this, cp);
-                    videoHandler.bindCameraToServiceLifecycle(); // Certifique-se que este método é acessível (não-privado)
+                    videoHandler.bindCameraToServiceLifecycle();
                 } catch (Exception e) {
                     Log.e("RecordingService", "Erro ao inicializar VideoHandler no startRecording", e);
                 }
@@ -284,6 +278,16 @@ public class RecordingService extends Service implements LifecycleOwner {
                 videoHandler.startVideoRecording(sessionDir);
             }
 
+            // NOTIFICAÇÃO: só enquanto grava
+            Notification notification = buildRecordingNotification();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(1, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(1, notification);
+            }
+
             if (wakeLock != null && !wakeLock.isHeld()) {
                 wakeLock.acquire();
                 Log.d("RecordingService", "WakeLock adquirido.");
@@ -291,7 +295,7 @@ public class RecordingService extends Service implements LifecycleOwner {
 
         } catch (IOException e) {
             e.printStackTrace();
-            // Se falhar, temos de parar o foreground para não ficar preso
+            // Se falhar, parar o foreground para não ficar preso
             stopForeground(true);
         }
     }

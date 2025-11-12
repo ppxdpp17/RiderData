@@ -60,7 +60,7 @@ public class MapFragment extends Fragment {
 
         //O OnClickListener apenas delega a ação para o ViewModel
         fabRecord.setOnClickListener(v -> {
-            Boolean isServiceReady = mainViewModel.isServiceReady.getValue();
+            Boolean isServiceReady = mainViewModel.isCameraReady.getValue();
             Boolean isCurrentlyRecording = mainViewModel.isRecording.getValue();
 
             // Se o serviço ainda não estiver pronto, não deixamos iniciar/parar
@@ -80,35 +80,43 @@ public class MapFragment extends Fragment {
     }
 
     private void setupObservers() {
-        // começa desactivado até o serviço estar pronto
-        fabRecord.setEnabled(false);
+        fabRecord.setEnabled(false); // Começa desativado por defeito
 
-        // ativa/desativa o botão quando o serviço fica pronto
-        mainViewModel.isServiceReady.observe(getViewLifecycleOwner(), isReady -> {
-            fabRecord.setEnabled(isReady != null && isReady);
-        });
-
-        // actualiza o ícone do botão conforme o estado da gravação
-        mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
-            if (isRecording != null && isRecording) {
-                fabRecord.setImageResource(R.drawable.stopbtn); // icon de stop
-            } else {
-                fabRecord.setImageResource(R.drawable.startbtn); // icon de start
+        // NOVO: Observador para o estado da CÂMARA
+        // O botão só fica ativo quando o RecordingService der o "sinal verde"
+        mainViewModel.isCameraReady.observe(getViewLifecycleOwner(), isReady -> {
+            if (isReady != null && isReady) {
+                fabRecord.setEnabled(true);
             }
         });
 
-        // restantes observers (localização, navegação, toast)
+        //Observa o estado da gravação para mudar o ícone do botão
+        mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
+            if (isRecording) {
+                fabRecord.setImageResource(R.drawable.stopbtn);
+            } else {
+                fabRecord.setImageResource(R.drawable.startbtn);
+            }
+            // Garante que o botão está clicável se não estiver a gravar E a câmara estiver pronta
+            if(mainViewModel.isCameraReady.getValue() != null && mainViewModel.isCameraReady.getValue()){
+                fabRecord.setEnabled(true);
+            }
+        });
+
+        //Observa as atualizações de localização
         mainViewModel.locationData.observe(getViewLifecycleOwner(), this::updateMapAndSpeed);
 
+        //Observa o evento de navegação
         mainViewModel.navigateToDataFragment.observe(getViewLifecycleOwner(), sessionPath -> {
             if (sessionPath != null) {
                 MapFragmentDirections.ActionMapFragmentToDataFragment action =
                         MapFragmentDirections.actionMapFragmentToDataFragment(sessionPath);
-                NavHostFragment.findNavController(this).navigate(action);
-                mainViewModel.onDataFragmentNavigationComplete();
+                NavHostFragment.findNavController(this).navigate((NavDirections) action);
+                mainViewModel.onDataFragmentNavigationComplete(); //Avisa o ViewModel que a navegação foi feita
             }
         });
 
+        //Observa as mensagens Toast
         mainViewModel.toastMessage.observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
                 Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();

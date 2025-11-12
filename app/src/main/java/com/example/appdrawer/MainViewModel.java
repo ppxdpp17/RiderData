@@ -70,9 +70,8 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
     FileHandler fileHandler;
 
-    private final MutableLiveData<Boolean> _isServiceReady = new MutableLiveData<>(false);
-    public final LiveData<Boolean> isServiceReady = _isServiceReady;
-
+    private final MutableLiveData<Boolean> _isCameraReady = new MutableLiveData<>(false);
+    public final LiveData<Boolean> isCameraReady = _isCameraReady;
 
     private WeakReference<PreviewView> pendingPreviewRef = null;
 
@@ -154,17 +153,9 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         this.recordingService = service;
         this.recordingService.setDataListener(this);
         initializeSensorsFromPreferences();
-        _isServiceReady.setValue(true);
 
-        // **IMPORTANTE**: sincronizar o estado actual da gravação
-        boolean serviceRecording = recordingService.isRecording();
-        _isRecording.setValue(serviceRecording);
-
-        // Se o serviço estiver a gravar, recupera o sessionDir (para poder parar / navegar)
-        File svcDir = recordingService.getCurrentSessionDir();
-        if (svcDir != null) {
-            currentSessionDir = svcDir;
-        }
+        // REMOVA a linha _isServiceReady.setValue(true);
+        // O "sinal verde" agora virá do RecordingService quando a câmara estiver pronta.
 
         // se houver preview pendente, anexa-a ao service agora
         if (pendingPreviewRef != null) {
@@ -315,5 +306,9 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
     private int getFrequency(String key) {
         SharedPreferences prefs = getApplication().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
         return prefs.getInt(key, SensorManager.SENSOR_DELAY_GAME);
+    }
+
+    public void onCameraReady() {
+        _isCameraReady.setValue(true);
     }
 }

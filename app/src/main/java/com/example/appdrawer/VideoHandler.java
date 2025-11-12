@@ -5,6 +5,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.util.Log;
+import android.view.View;
+
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
@@ -74,6 +76,10 @@ public class VideoHandler {
     public void linkPreviewToFragment(PreviewView previewView) {
         // 1. Garante que a câmara está ligada ao serviço
         bindCameraToServiceLifecycle();
+
+        previewView.setVisibility(View.VISIBLE);
+        previewView.bringToFront();
+        previewView.requestLayout();
 
         // 2. Apenas liga a SUPERFÍCIE da UI ao caso de uso "Preview" (que já existe)
         Log.d("VideoHandler", "Ligando a preview do Fragmento.");

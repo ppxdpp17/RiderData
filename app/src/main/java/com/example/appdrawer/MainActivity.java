@@ -147,8 +147,15 @@ public class MainActivity extends AppCompatActivity {
     private void startAndBindService() {
         Intent intent = new Intent(this, RecordingService.class);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.startForegroundService(this, intent);
+        } else {
+            startService(intent);
+        }
+
         bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
+
 
 
     private void restartApp() {
@@ -207,6 +214,5 @@ public class MainActivity extends AppCompatActivity {
         setIntent(intent);
         handleIntentNavigation(intent);
     }
-
 
 }

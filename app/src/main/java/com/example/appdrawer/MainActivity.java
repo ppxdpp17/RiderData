@@ -146,11 +146,7 @@ public class MainActivity extends AppCompatActivity {
     // Este método agora só é chamado DEPOIS de as permissões estarem confirmadas
     private void startAndBindService() {
         Intent intent = new Intent(this, RecordingService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent); // importante para services que podem virar foreground
-        } else {
-            startService(intent);
-        }
+
         bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
 

@@ -86,8 +86,9 @@ public class RecordingService extends Service implements LifecycleOwner {
     @SuppressLint("ForegroundServiceType")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        // Apenas garante que o channel existe. NÃO chames startForeground aqui.
-        createNotificationChannel();
+        // A lógica de notificação foi MOVIDA para startRecording().
+        // Este método agora só trata do ciclo de vida.
+        createNotificationChannel(); // Podemos deixar isto aqui por segurança, não faz mal
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
         return START_NOT_STICKY;
     }
@@ -249,33 +250,38 @@ public class RecordingService extends Service implements LifecycleOwner {
     public void startRecording(File sessionDir, String formattedMetadata) {
         try {
             this.currentSessionDir = sessionDir;
-            fileHandler.startFileRecording(sessionDir, formattedMetadata);
 
-            // Assegura que o VideoHandler está criado e ligado ao lifecycle do serviço
-            if (videoHandler == null && cameraProviderFuture.isDone()) {
-                try {
-                    ProcessCameraProvider cp = cameraProviderFuture.get();
-                    videoHandler = new VideoHandler(this, this, cp);
-                    // liga a câmara ao lifecycle do serviço (sem preview UI)
-                    // expõe um método público em VideoHandler para bind sem preview, ou chama internamente:
-                    // (exemplo: videoHandler.bindCameraToServiceLifecycle();)
-                    // Se bindCameraToServiceLifecycle() for private, torna-o package-private/público.
-                    videoHandler.bindCameraToServiceLifecycle(); // torna este método acessível
-                } catch (Exception e) { /* ignora */ }
-            }
+            // --- CORREÇÃO IMPORTANTE ---
+            // 1. Crie o canal AQUI, antes de construir a notificação.
+            createNotificationChannel();
 
-            if (videoHandler != null) {
-                videoHandler.startVideoRecording(sessionDir);
-            }
-
-            // NOTIFICAÇÃO: só enquanto grava
+            // 2. Construa a notificação
             Notification notification = buildRecordingNotification();
 
+            // 3. Chame o startForeground PRIMEIRO
+            // Isto "promove" o serviço e mostra a notificação
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(1, notification,
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             } else {
                 startForeground(1, notification);
+            }
+
+            // 4. AGORA, comece a gravar
+            fileHandler.startFileRecording(sessionDir, formattedMetadata);
+
+            if (videoHandler == null && cameraProviderFuture.isDone()) {
+                try {
+                    ProcessCameraProvider cp = cameraProviderFuture.get();
+                    videoHandler = new VideoHandler(this, this, cp);
+                    videoHandler.bindCameraToServiceLifecycle(); // Certifique-se que este método é acessível (não-privado)
+                } catch (Exception e) {
+                    Log.e("RecordingService", "Erro ao inicializar VideoHandler no startRecording", e);
+                }
+            }
+
+            if (videoHandler != null) {
+                videoHandler.startVideoRecording(sessionDir);
             }
 
             if (wakeLock != null && !wakeLock.isHeld()) {
@@ -285,6 +291,8 @@ public class RecordingService extends Service implements LifecycleOwner {
 
         } catch (IOException e) {
             e.printStackTrace();
+            // Se falhar, temos de parar o foreground para não ficar preso
+            stopForeground(true);
         }
     }
 
@@ -309,11 +317,19 @@ public class RecordingService extends Service implements LifecycleOwner {
 
     private Notification buildRecordingNotification() {
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("navigate_to", "map"); // sinaliza para abrir o mapa
-        // Use TaskStackBuilder para back stack consistente
-        PendingIntent pendingIntent = TaskStackBuilder.create(this)
-                .addNextIntentWithParentStack(intent)
-                .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        intent.putExtra("navigate_to", "map"); // Sinaliza para abrir o mapa
+
+        // --- CORREÇÃO DE NAVEGAÇÃO ---
+        // Estas flags garantem que, ao clicar na notificação, a sua Activity
+        // existente é trazida para a frente, em vez de criar uma nova.
+        // Isto evita problemas de estado (como o "recording already in progress").
+        intent.setAction(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(this,
+                0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // --- FIM DA CORREÇÃO ---
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("RiderData — gravação ativa")
@@ -321,7 +337,7 @@ public class RecordingService extends Service implements LifecycleOwner {
                 .setSmallIcon(R.drawable.baseline_sensors_24)
                 .setContentIntent(pendingIntent)
                 .setOnlyAlertOnce(true)
-                .setOngoing(true); // impede swipe para matar
+                .setOngoing(true);
 
         return builder.build();
     }

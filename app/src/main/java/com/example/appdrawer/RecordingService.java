@@ -39,6 +39,9 @@ public class RecordingService extends Service implements LifecycleOwner {
     private final IBinder binder = new LocalBinder();
     public static final String CHANNEL_ID = "RecordingServiceChannel";
 
+    private boolean isForeground = false;
+    private static final int FOREGROUND_ID = 1;
+
     // Handlers
     private FileHandler fileHandler;
     private SensorHandler sensorHandler;
@@ -86,10 +89,17 @@ public class RecordingService extends Service implements LifecycleOwner {
     @SuppressLint("ForegroundServiceType")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        // A lógica de notificação foi MOVIDA para startRecording().
-        // Este método agora só trata do ciclo de vida.
-        createNotificationChannel(); // Podemos deixar isto aqui por segurança, não faz mal
+        createNotificationChannel();
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START);
+
+        // Se ainda não somos foreground, damos uma notificação mínima imediatamente
+        if (!isForeground) {
+            Notification notification = buildServiceStartedNotification();
+            // Chamada essencial para evitar ANR quando startForegroundService foi usado
+            startForeground(FOREGROUND_ID, notification);
+            isForeground = true;
+        }
+
         return START_NOT_STICKY;
     }
 
@@ -190,7 +200,7 @@ public class RecordingService extends Service implements LifecycleOwner {
             NotificationChannel serviceChannel = new NotificationChannel(
                     CHANNEL_ID,
                     "Recording Service Channel",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_LOW
             );
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
@@ -350,6 +360,27 @@ public class RecordingService extends Service implements LifecycleOwner {
         return currentSessionDir;
     }
 
+
+    private Notification buildServiceStartedNotification() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setAction(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(this,
+                0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("RiderData — serviço activo")
+                .setContentText("Serviço em segundo plano")
+                .setSmallIcon(R.drawable.baseline_sensors_24)
+                .setContentIntent(pendingIntent)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true);
+
+        // Low importance on O+ can be achieved via channel configuration (createNotificationChannel)
+        return builder.build();
+    }
 
 
     @NonNull

@@ -54,7 +54,6 @@ dependencies {
     implementation("androidx.camera:camera-camera2:${cameraxVersion}")
     implementation("androidx.camera:camera-lifecycle:${cameraxVersion}")
     implementation("androidx.camera:camera-video:${cameraxVersion}")
-
     implementation("androidx.camera:camera-view:${cameraxVersion}")
     implementation("androidx.camera:camera-extensions:${cameraxVersion}")
 
@@ -76,4 +75,7 @@ dependencies {
     //Dependências para ligar o MapFragment ao SensorFragment
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
+
+    //Dependências relativas ao GPS
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

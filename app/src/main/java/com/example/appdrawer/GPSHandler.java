@@ -76,7 +76,7 @@ public class GPSHandler {
     }
 
     public void stopLocationUpdates() {
-        // Para os pedidos de localização
+        // Para os pedidos o
         fusedLocationClient.removeLocationUpdates(locationCallback);
     }
 

@@ -8,6 +8,7 @@ import android.hardware.SensorManager;
 import java.util.Locale;
 import android.os.HandlerThread;
 import android.os.Handler;
+import android.content.SharedPreferences;
 
 public class SensorHandler{
 
@@ -23,12 +24,20 @@ public class SensorHandler{
     private Sensor accelerometer, gyroscope, rotationVector;
     private final FileHandler fileHandler;
 
+    // --- Variáveis de Bias (Calibração) ---
+    private float accelBiasX, accelBiasY, accelBiasZ;
+    private float gyroBiasX, gyroBiasY, gyroBiasZ;
 
-    //Construtor atualizado: já não recebe UIHandler, mas sim o listener
+    // Construtor atualizado: já não recebe UIHandler, mas sim o listener
     private final SensorEventListener accelListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
-            float x = event.values[0], y = event.values[1], z = event.values[2];
+            // --- APLICAR CALIBRAÇÃO ---
+            float x = event.values[0] - accelBiasX;
+            float y = event.values[1] - accelBiasY;
+            float z = event.values[2] - accelBiasZ; // (O bias Z do acelerómetro é 0, como definimos)
+            // --------------------------
+
             if (listener != null) listener.onAccelerometerData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
@@ -43,7 +52,12 @@ public class SensorHandler{
     private final SensorEventListener gyroListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
-            float x = event.values[0], y = event.values[1], z = event.values[2];
+            // --- APLICAR CALIBRAÇÃO ---
+            float x = event.values[0] - gyroBiasX;
+            float y = event.values[1] - gyroBiasY;
+            float z = event.values[2] - gyroBiasZ;
+            // --------------------------
+
             if (listener != null) listener.onGyroscopeData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
@@ -58,6 +72,8 @@ public class SensorHandler{
     private final SensorEventListener ahrsListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
+            // O AHRS (RotationVector) é um sensor virtual e já é "fundido"
+            // e calibrado pelo Android, por isso não aplicamos o nosso bias manual.
             float[] rotationMatrix = new float[9];
             SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
             float[] orientation = new float[3];
@@ -85,6 +101,16 @@ public class SensorHandler{
             gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
             rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         }
+
+        // --- CARREGAR OS VALORES DE BIAS GUARDADOS ---
+        // (O SensorCalibrator.java guarda-os no mesmo ficheiro PREFS_NAME)
+        SharedPreferences prefs = context.getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
+        accelBiasX = prefs.getFloat(SensorCalibrator.BIAS_ACCEL_X, 0.0f);
+        accelBiasY = prefs.getFloat(SensorCalibrator.BIAS_ACCEL_Y, 0.0f);
+        accelBiasZ = prefs.getFloat(SensorCalibrator.BIAS_ACCEL_Z, 0.0f);
+        gyroBiasX = prefs.getFloat(SensorCalibrator.BIAS_GYRO_X, 0.0f);
+        gyroBiasY = prefs.getFloat(SensorCalibrator.BIAS_GYRO_Y, 0.0f);
+        gyroBiasZ = prefs.getFloat(SensorCalibrator.BIAS_GYRO_Z, 0.0f);
     }
 
     //Métodos para registar/unregister sensores individualmente
@@ -122,7 +148,7 @@ public class SensorHandler{
         unregisterAhrs();
     }
 
-    public void setListener(SensorDataListener newListener) { // ou GPSDataListener
+    public void setListener(SensorDataListener newListener) {
         this.listener = newListener;
     }
 }

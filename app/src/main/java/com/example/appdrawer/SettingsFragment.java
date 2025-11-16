@@ -10,16 +10,14 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.Spinner;
-
 import android.hardware.SensorManager;
-
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-
-import com.google.android.material.slider.Slider;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import android.widget.Button; // Importar
+import android.widget.CheckBox;
+import android.widget.Toast; // Importar
 
 public class SettingsFragment extends Fragment {
 
@@ -37,12 +35,12 @@ public class SettingsFragment extends Fragment {
     public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
     public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
 
-
     private SharedPreferences sharedPreferences;
 
     //Componentes da UI
     private SwitchMaterial switchLocal, switchServer;
     private CheckBox checkBuraco, checkAgressiva, checkLomba;
+    private Button btnCalibrate; // O novo botão
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -69,11 +67,13 @@ public class SettingsFragment extends Fragment {
         checkBuraco = view.findViewById(R.id.checkBuraco);
         checkAgressiva = view.findViewById(R.id.checkAgressiva);
         checkLomba = view.findViewById(R.id.checkLomba);
+
+        // Ligar o novo botão (assumindo que tem o ID @id/btnCalibrate no XML)
+        btnCalibrate = view.findViewById(R.id.btnCalibrate);
     }
 
     //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
     private void loadSettings() {
-
         //Opções de armazenamento (local por default)
         switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
         switchServer.setChecked(sharedPreferences.getBoolean(KEY_AUTO_SEND, false));
@@ -82,14 +82,11 @@ public class SettingsFragment extends Fragment {
         checkBuraco.setChecked(sharedPreferences.getBoolean(KEY_BURACO, false));
         checkAgressiva.setChecked(sharedPreferences.getBoolean(KEY_AGRESsiva, true));
         checkLomba.setChecked(sharedPreferences.getBoolean(KEY_LOMBA, false));
-
     }
-
 
     //Método para configurar os listeners que guardam as alterações
     private void setupListeners() {
         SharedPreferences.Editor editor = sharedPreferences.edit();
-
 
         switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean(KEY_LOCAL_STORAGE, isChecked).apply();
@@ -112,6 +109,37 @@ public class SettingsFragment extends Fragment {
             editor.putBoolean(KEY_LOMBA, isChecked).apply();
         });
 
+        // --- ADICIONAR O LISTENER DO BOTÃO DE CALIBRAÇÃO ---
+        btnCalibrate.setOnClickListener(v -> {
+            startCalibration();
+        });
+    }
+
+    // --- ADICIONAR ESTE NOVO MÉTODO ---
+    private void startCalibration() {
+        // Desativa o botão e mostra feedback
+        btnCalibrate.setEnabled(false);
+        btnCalibrate.setText("A Calibrar... Pouse o telemóvel");
+        Toast.makeText(getContext(), "A calibrar... Mantenha o telemóvel imóvel.", Toast.LENGTH_LONG).show();
+
+        // (Certifique-se que a classe SensorCalibrator.java existe no seu projeto)
+        SensorCalibrator calibrator = new SensorCalibrator(requireContext(), new SensorCalibrator.CalibrationCallback() {
+            @Override
+            public void onCalibrationComplete() {
+                Toast.makeText(getContext(), "Calibração concluída!", Toast.LENGTH_SHORT).show();
+                btnCalibrate.setEnabled(true);
+                btnCalibrate.setText("Calibrar Sensores");
+            }
+
+            @Override
+            public void onCalibrationFailed(String error) {
+                Toast.makeText(getContext(), "Falha na calibração: " + error, Toast.LENGTH_LONG).show();
+                btnCalibrate.setEnabled(true);
+                btnCalibrate.setText("Calibrar Sensores");
+            }
+        });
+
+        calibrator.startCalibration();
     }
 
 

@@ -185,6 +185,17 @@
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <Button
+                android:id="@+id/btnCalibrate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Calibrar Sensores"
+                app:layout_constraintTop_toBottomOf="@id/checkLomba"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginTop="16dp"/>
+            
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

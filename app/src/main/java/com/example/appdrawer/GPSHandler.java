@@ -89,15 +89,13 @@ public class GPSHandler {
         if (fileHandler != null && fileHandler.isRecording()) {
             float speedKmh = location.getSpeed() * 3.6f;
 
-            // --- CORREÇÃO DE DADOS IMPORTANTE ---
-            // O seu SensorHandler usa `event.timestamp` (nanossegundos desde o boot).
-            // O seu GPSHandler antigo usava `System.currentTimeMillis()` (tempo UTC).
-            // Os seus dados estavam dessincronizados!
-            // O `location.getElapsedRealtimeNanos()` dá-nos o mesmo relógio dos sensores.
+            // --- CORREÇÃO DE TIMESTAMP ---
+            // Obtém o tempo em nanossegundos desde o boot.
+            // Este é o *mesmo relógio* que o event.timestamp dos outros sensores.
             long timestampNanos = location.getElapsedRealtimeNanos();
 
             String line = String.format(Locale.US, "GPS,%d,%.8f,%.8f,%.2f\n",
-                    timestampNanos, // Usar o timestamp correto
+                    timestampNanos, // Usar o timestamp corrigido
                     location.getLatitude(),
                     location.getLongitude(),
                     speedKmh);

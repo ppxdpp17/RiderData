@@ -23,78 +23,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-       <!-- <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardFrequencies"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="#2A2548"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvTitle">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tvFrequenciesTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Frequências de Amostragem"
-                    android:textColor="@color/white"
-                    android:textSize="18sp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Acelerómetro:"
-                    android:textColor="@color/white" />
-                <Spinner
-                    android:id="@+id/spinnerAccel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:backgroundTint="@color/white"
-                    style="@style/Widget.AppCompat.Spinner.DropDown" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Giroscópio:"
-                    android:textColor="@color/white" />
-                <Spinner
-                    android:id="@+id/spinnerGyro"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:backgroundTint="@color/white"
-                    style="@style/Widget.AppCompat.Spinner.DropDown" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="AHRS:"
-                    android:textColor="@color/white" />
-                <Spinner
-                    android:id="@+id/spinnerAhrs"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:backgroundTint="@color/white"
-                    style="@style/Widget.AppCompat.Spinner.DropDown" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView> -->
-
         <LinearLayout
+            android:id="@+id/cardsContainer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -119,7 +49,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Opções de Armazenamento"
+                        android:text="Armazenamento"
+                        android:textStyle="bold"
                         android:textColor="@color/white"
                         android:textSize="16sp"/>
 
@@ -129,14 +60,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:checked="true"
-                        android:text="Armazenamento Local"
+                        android:text="Local"
                         android:textColor="@color/white"/>
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchServer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Envio Automático"
+                        android:text="Envio Auto"
                         android:textColor="@color/white"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -157,7 +88,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Alertas Durante a Condução"
+                        android:text="Alertas"
+                        android:textStyle="bold"
                         android:textColor="@color/white"
                         android:textSize="16sp"/>
 
@@ -166,37 +98,68 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Alerta de Buraco"
+                        android:text="Buraco"
                         android:textColor="@color/white"/>
 
                     <CheckBox
                         android:id="@+id/checkAgressiva"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Condução Agressiva"
+                        android:text="Agressiva"
                         android:textColor="@color/white"/>
 
                     <CheckBox
                         android:id="@+id/checkLomba"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Alerta de Lomba"
+                        android:text="Lomba"
                         android:textColor="@color/white"/>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <Button
-                android:id="@+id/btnCalibrate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Calibrar Sensores"
-                app:layout_constraintTop_toBottomOf="@id/checkLomba"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="16dp"/>
-
         </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="#2A2548"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cardsContainer">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Calibração de Sensores"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Calibre o acelerómetro e o giroscópio para obter dados mais precisos."
+                    android:textColor="#B0B0B0"
+                    android:textSize="14sp"/>
+
+                <Button
+                    android:id="@+id/btnCalibrate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Calibrar Sensores"
+                    app:icon="@drawable/baseline_sensors_24"
+                    style="@style/Widget.MaterialComponents.Button"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

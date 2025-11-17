@@ -1,5 +1,6 @@
 package com.example.appdrawer;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -41,6 +42,7 @@ public class SettingsFragment extends Fragment {
     private SwitchMaterial switchLocal, switchServer;
     private CheckBox checkBuraco, checkAgressiva, checkLomba;
     private Button btnCalibrate; // O novo botão
+    private AlertDialog progressDialog;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -109,37 +111,70 @@ public class SettingsFragment extends Fragment {
             editor.putBoolean(KEY_LOMBA, isChecked).apply();
         });
 
-        // --- ADICIONAR O LISTENER DO BOTÃO DE CALIBRAÇÃO ---
-        btnCalibrate.setOnClickListener(v -> {
-            startCalibration();
-        });
+        //Listener de calibração
+        btnCalibrate.setOnClickListener(v -> showPreCalibrationDialog());
     }
 
-    // --- ADICIONAR ESTE NOVO MÉTODO ---
-    private void startCalibration() {
-        // Desativa o botão e mostra feedback
-        btnCalibrate.setEnabled(false);
-        btnCalibrate.setText("A Calibrar... Pouse o telemóvel");
-        Toast.makeText(getContext(), "A calibrar... Mantenha o telemóvel imóvel.", Toast.LENGTH_LONG).show();
+    // 1. MOSTRAR O DIÁLOGO DE INSTRUÇÃO
+    private void showPreCalibrationDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Calibrar Sensores")
+                .setMessage("Pouse o telemóvel numa superfície plana e mantenha-o imóvel.")
+                .setPositiveButton("Iniciar Calibração", (dialog, which) -> {
+                    // Quando clica em "Iniciar", começa o processo real
+                    startCalibrationProcess();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
 
-        // (Certifique-se que a classe SensorCalibrator.java existe no seu projeto)
+    // 2. MOSTRAR "A CALIBRAR" E EXECUTAR
+    private void startCalibrationProcess() {
+        // Criar um diálogo que não pode ser cancelado enquanto calibra
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("A Calibrar...");
+        builder.setMessage("Por favor aguarde, não toque no telemóvel.");
+        builder.setCancelable(false); // Importante: impede fechar clicando fora
+        progressDialog = builder.create();
+        progressDialog.show();
+
+        // Iniciar o SensorCalibrator
         SensorCalibrator calibrator = new SensorCalibrator(requireContext(), new SensorCalibrator.CalibrationCallback() {
             @Override
             public void onCalibrationComplete() {
-                Toast.makeText(getContext(), "Calibração concluída!", Toast.LENGTH_SHORT).show();
-                btnCalibrate.setEnabled(true);
-                btnCalibrate.setText("Calibrar Sensores");
+                // 3. FECHAR "A CALIBRAR" E MOSTRAR "CONCLUÍDO"
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+                showCompletionDialog(true, null);
             }
 
             @Override
             public void onCalibrationFailed(String error) {
-                Toast.makeText(getContext(), "Falha na calibração: " + error, Toast.LENGTH_LONG).show();
-                btnCalibrate.setEnabled(true);
-                btnCalibrate.setText("Calibrar Sensores");
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+                showCompletionDialog(false, error);
             }
         });
 
         calibrator.startCalibration();
+    }
+
+    // 3. DIÁLOGO FINAL
+    private void showCompletionDialog(boolean success, String errorMsg) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        if (success) {
+            builder.setTitle("Sucesso");
+            builder.setMessage("Calibração Concluída!");
+            builder.setIcon(android.R.drawable.ic_dialog_info);
+        } else {
+            builder.setTitle("Erro");
+            builder.setMessage("Falha: " + errorMsg);
+            builder.setIcon(android.R.drawable.ic_dialog_alert);
+        }
+        builder.setPositiveButton("OK", null);
+        builder.show();
     }
 
 

@@ -46,7 +46,7 @@ public class VideoHandler {
         // 1. Criar os "casos de uso" (são apenas objetos)
         preview = new Preview.Builder().build();
         Recorder recorder = new Recorder.Builder()
-                .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
+                .setQualitySelector(QualitySelector.from(Quality.FHD))
                 .build();
         videoCapture = VideoCapture.withOutput(recorder);
     }

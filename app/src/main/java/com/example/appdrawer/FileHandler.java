@@ -38,8 +38,8 @@ public class FileHandler {
         metadataTemplate = "********************************************************************************\n" +
                 "Arquivo criado pela aplicação " + appName + " para Android.\n" +
                 "Data de criação: " + currentDateTime + "\n" +
-                "Desenvolvido por: --------\n" +
-                "Versão 2.1 Outubro 2024\n" +
+                "Desenvolvido por: Pedro Duarte\n" +
+                "Versão 3.3 Novembro 2025\n" +
                 "A aplicação AppDrawer guarda dados de diversos sensores presentes no smartphone, nomeadamente acelerómetro, giroscópio, AHRS, e GPS. Para além disso, grava um vídeo da visão da câmara traseira do telemóvel.\n" +
                 "Smartphone utilizado:\n" +
                 "Fabricante - " + fabricante + "\n" +

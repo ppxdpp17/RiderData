@@ -92,15 +92,6 @@ public class MapFragment extends Fragment {
 
         //Observa o estado da gravação para mudar o ícone do botão
         mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
-            if (isRecording) {
-                fabRecord.setImageResource(R.drawable.stopbtn);
-            } else {
-                fabRecord.setImageResource(R.drawable.startbtn);
-            }
-            // Garante que o botão está clicável se não estiver a gravar E a câmara estiver pronta
-            if(mainViewModel.isCameraReady.getValue() != null && mainViewModel.isCameraReady.getValue()){
-                fabRecord.setEnabled(true);
-            }
         });
 
         //Observa as atualizações de localização

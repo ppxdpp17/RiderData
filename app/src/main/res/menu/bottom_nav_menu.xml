@@ -3,7 +3,7 @@
 
     <item
         android:id="@+id/mapFragment"
-        android:icon="@drawable/baseline_map_24"
+        android:icon="@drawable/mapa"
         android:title="Mapa" />
 
     <item
@@ -13,6 +13,6 @@
 
     <item
         android:id="@+id/settingsFragment"
-        android:icon="@drawable/btn_moreinfo"
+        android:icon="@drawable/settings"
         android:title="Definições" />
 </menu>

@@ -114,6 +114,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="Enviar para o Servidor"
+            android:backgroundTint="@color/design_default_color_secondary"
             app:icon="@android:drawable/ic_menu_upload"
             android:layout_marginEnd="8dp"
             app:layout_constraintStart_toStartOf="parent"

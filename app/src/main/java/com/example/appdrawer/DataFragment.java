@@ -124,9 +124,9 @@ public class DataFragment extends Fragment {
             boolean isLocalSavingEnabled = prefs.getBoolean(SettingsFragment.KEY_LOCAL_STORAGE, true);
             if (!isLocalSavingEnabled) {
                 deleteDirectory(sessionDir);
-                Toast.makeText(getContext(), "Sessão descartada", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Sessão descartada.", Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(getContext(), "Sessão guardada localmente", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Sessão guardada localmente.", Toast.LENGTH_SHORT).show();
             }
             NavHostFragment.findNavController(this).popBackStack();
         });

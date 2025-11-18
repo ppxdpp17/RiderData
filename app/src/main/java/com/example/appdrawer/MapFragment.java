@@ -1,5 +1,8 @@
 package com.example.appdrawer;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,6 +13,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.camera.view.PreviewView;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavDirections;
@@ -92,6 +96,17 @@ public class MapFragment extends Fragment {
 
         //Observa o estado da gravação para mudar o ícone do botão
         mainViewModel.isRecording.observe(getViewLifecycleOwner(), isRecording -> {
+            if (isRecording != null) {
+                if (isRecording) {
+                    fabRecord.setImageResource(R.drawable.stop);
+                } else {
+                    fabRecord.setImageResource(R.drawable.start);
+                }
+            }
+            // Garante que o botão está clicável se a câmara estiver pronta
+            if(mainViewModel.isCameraReady.getValue() != null && mainViewModel.isCameraReady.getValue()){
+                fabRecord.setEnabled(true);
+            }
         });
 
         //Observa as atualizações de localização
@@ -153,10 +168,43 @@ public class MapFragment extends Fragment {
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
         mapController = mapView.getController();
-        mapController.setZoom(18.0);
+        mapController.setZoom(20.0);
         myLocationOverlay = new MyLocationNewOverlay(new GpsMyLocationProvider(requireContext()), mapView);
+
+        int iconSize = dpToPx(40);
+        myLocationOverlay.setPersonIcon(getBitmapFromDrawable(R.drawable.mota, iconSize, iconSize));
+        myLocationOverlay.setPersonAnchor(0.5f, 0.5f);
+        myLocationOverlay.setDirectionAnchor(0.5f, 0.5f);
+        myLocationOverlay.setDrawAccuracyEnabled(false);
+
+
+
+
         myLocationOverlay.enableMyLocation();
         myLocationOverlay.enableFollowLocation();
         mapView.getOverlays().add(myLocationOverlay);
+    }
+
+    // Método auxiliar para converter Vector Drawable ou PNG em Bitmap
+    private Bitmap getBitmapFromDrawable(int drawableRes, int widthPx, int heightPx) {
+        Drawable drawable = ContextCompat.getDrawable(requireContext(), drawableRes);
+        if (drawable == null) return null;
+
+        // Cria o bitmap com o tamanho EXATO que pedimos
+        Bitmap bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888);
+
+        Canvas canvas = new Canvas(bitmap);
+        // Define os limites do desenho para preencher o tamanho pedido
+        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+        drawable.draw(canvas);
+
+        return bitmap;
+    }
+
+    // Método auxiliar para converter DP (Density-independent Pixels) em PX (Pixeis reais)
+    // Isto é CRUCIAL para que o ícone tenha o mesmo tamanho físico em qualquer telemóvel
+    private int dpToPx(int dp) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.round(dp * density);
     }
 }

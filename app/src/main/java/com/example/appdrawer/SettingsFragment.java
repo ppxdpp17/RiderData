@@ -64,11 +64,11 @@ public class SettingsFragment extends Fragment {
 
     //Método para ligar as variáveis aos componentes do XML
     private void initViews(View view) {
-        switchLocal = view.findViewById(R.id.switchLocal);
-        switchServer = view.findViewById(R.id.switchServer);
-        checkBuraco = view.findViewById(R.id.checkBuraco);
-        checkAgressiva = view.findViewById(R.id.checkAgressiva);
-        checkLomba = view.findViewById(R.id.checkLomba);
+        //switchLocal = view.findViewById(R.id.switchLocal);
+        //switchServer = view.findViewById(R.id.switchServer);
+        //checkBuraco = view.findViewById(R.id.checkBuraco);
+        //checkAgressiva = view.findViewById(R.id.checkAgressiva);
+        //checkLomba = view.findViewById(R.id.checkLomba);
 
         // Ligar o novo botão (assumindo que tem o ID @id/btnCalibrate no XML)
         btnCalibrate = view.findViewById(R.id.btnCalibrate);

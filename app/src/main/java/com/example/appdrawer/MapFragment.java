@@ -168,7 +168,7 @@ public class MapFragment extends Fragment {
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
         mapController = mapView.getController();
-        mapController.setZoom(20.0);
+        mapController.setZoom(18.0);
         myLocationOverlay = new MyLocationNewOverlay(new GpsMyLocationProvider(requireContext()), mapView);
 
         int iconSize = dpToPx(40);

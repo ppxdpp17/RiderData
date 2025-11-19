@@ -58,7 +58,7 @@ public class SettingsFragment extends Fragment {
         sharedPreferences = requireActivity().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
         initViews(view);
-        loadSettings();
+        //loadSettings();
         setupListeners();
     }
 
@@ -75,41 +75,41 @@ public class SettingsFragment extends Fragment {
     }
 
     //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
-    private void loadSettings() {
-        //Opções de armazenamento (local por default)
-        switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
-        switchServer.setChecked(sharedPreferences.getBoolean(KEY_AUTO_SEND, false));
-
-        //Carregar alertas (apenas condução agressiva por default
-        checkBuraco.setChecked(sharedPreferences.getBoolean(KEY_BURACO, false));
-        checkAgressiva.setChecked(sharedPreferences.getBoolean(KEY_AGRESsiva, true));
-        checkLomba.setChecked(sharedPreferences.getBoolean(KEY_LOMBA, false));
-    }
+//    private void loadSettings() {
+//        //Opções de armazenamento (local por default)
+//        switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
+//        switchServer.setChecked(sharedPreferences.getBoolean(KEY_AUTO_SEND, false));
+//
+//        //Carregar alertas (apenas condução agressiva por default
+//        checkBuraco.setChecked(sharedPreferences.getBoolean(KEY_BURACO, false));
+//        checkAgressiva.setChecked(sharedPreferences.getBoolean(KEY_AGRESsiva, true));
+//        checkLomba.setChecked(sharedPreferences.getBoolean(KEY_LOMBA, false));
+//    }
 
     //Método para configurar os listeners que guardam as alterações
     private void setupListeners() {
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
-        switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_LOCAL_STORAGE, isChecked).apply();
-        });
-
-        switchServer.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_AUTO_SEND, isChecked).apply();
-        });
-
-        //Adicionar listeners para os checkboxes aqui
-        checkBuraco.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_BURACO, isChecked).apply();
-        });
-
-        checkAgressiva.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_AGRESsiva, isChecked).apply();
-        });
-
-        checkLomba.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            editor.putBoolean(KEY_LOMBA, isChecked).apply();
-        });
+//        switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
+//            editor.putBoolean(KEY_LOCAL_STORAGE, isChecked).apply();
+//        });
+//
+//        switchServer.setOnCheckedChangeListener((buttonView, isChecked) -> {
+//            editor.putBoolean(KEY_AUTO_SEND, isChecked).apply();
+//        });
+//
+//        //Adicionar listeners para os checkboxes aqui
+//        checkBuraco.setOnCheckedChangeListener((buttonView, isChecked) -> {
+//            editor.putBoolean(KEY_BURACO, isChecked).apply();
+//        });
+//
+//        checkAgressiva.setOnCheckedChangeListener((buttonView, isChecked) -> {
+//            editor.putBoolean(KEY_AGRESsiva, isChecked).apply();
+//        });
+//
+//        checkLomba.setOnCheckedChangeListener((buttonView, isChecked) -> {
+//            editor.putBoolean(KEY_LOMBA, isChecked).apply();
+//        });
 
         //Listener de calibração
         btnCalibrate.setOnClickListener(v -> showPreCalibrationDialog());

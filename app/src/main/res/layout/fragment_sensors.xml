@@ -54,7 +54,7 @@
                         android:layout_height="wrap_content"/>
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchAccel"
-                        android:text="Estado"
+                        android:text="State"
                         android:textColor="@color/white"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
@@ -86,7 +86,7 @@
                         android:layout_height="wrap_content"/>
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchGyro"
-                        android:text="Estado"
+                        android:text="State"
                         android:textColor="@color/white"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
@@ -118,7 +118,7 @@
                         android:layout_height="wrap_content"/>
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchAhrs"
-                        android:text="Estado"
+                        android:text="State"
                         android:textColor="@color/white"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
@@ -150,7 +150,7 @@
                         android:layout_height="wrap_content"/>
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchGps"
-                        android:text="Estado"
+                        android:text="State"
                         android:textColor="@color/white"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>

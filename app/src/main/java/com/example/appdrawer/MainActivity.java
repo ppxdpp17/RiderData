@@ -116,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
                             startAndBindService();
                         }
                     } else {
-                        Toast.makeText(this, "As permissões são necessárias para a aplicação funcionar.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Permissions are required for the application to function.", Toast.LENGTH_LONG).show();
                     }
                 });
     }
@@ -160,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void restartApp() {
-        Toast.makeText(this, "Permissões concedidas. A reiniciar a aplicação...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Permissions granted. Restarting the application...", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(getApplicationContext(), MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

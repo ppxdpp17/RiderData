@@ -139,7 +139,7 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
                 String initialMetadata = String.format(metadataTemplate, "~450 Hz", "~450 Hz", "200 Hz", "1.01Hz");
                 recordingService.startRecording(currentSessionDir, initialMetadata);
                 _isRecording.setValue(true);
-                _toastMessage.setValue("Gravação iniciada.");
+                _toastMessage.setValue("Recording started.");
             } catch (Exception e) {
                 _toastMessage.setValue("Erro ao iniciar gravação: " + e.getMessage());
                 e.printStackTrace();
@@ -171,7 +171,7 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
 
         recordingService.stopRecording(); // Chama o método unificado de stop
 
-        _toastMessage.setValue("Gravação Terminada.");
+        _toastMessage.setValue("Recording Stopped.");
         _isRecording.setValue(false);
         new Handler(Looper.getMainLooper()).postDelayed(this::handleRecordingFinished, 1000);
     }

@@ -64,7 +64,7 @@ public class DataFragment extends Fragment {
         // --- LÓGICA DO BOTÃO DESCARTAR ---
         btnDiscard.setOnClickListener(v -> {
             deleteDirectory(sessionDir);
-            Toast.makeText(getContext(), "Sessão descartada.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "Session discarded.", Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).popBackStack();
         });
 
@@ -90,11 +90,11 @@ public class DataFragment extends Fragment {
                 // Verificação se a pasta ficou vazia
                 if (sessionDir.list() != null && sessionDir.list().length == 0) {
                     sessionDir.delete();
-                    Toast.makeText(getContext(), "Nada selecionado. Sessão apagada.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "Nothing selected. Session deleted.", Toast.LENGTH_SHORT).show();
                 } else {
                     // --- ALTERADO: Toast com o caminho da pasta ---
                     // Usamos LENGTH_LONG porque o caminho pode ser comprido
-                    Toast.makeText(getContext(), "Sessão guardada localmente em:\n" + sessionDir.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(getContext(), "Session saved locally in:\n" + sessionDir.getAbsolutePath(), Toast.LENGTH_LONG).show();
                 }
             }
 

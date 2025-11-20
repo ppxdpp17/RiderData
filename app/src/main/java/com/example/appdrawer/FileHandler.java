@@ -36,43 +36,43 @@ public class FileHandler {
 
         // CORREÇÃO: A atribuição da string de metadados que estava em falta
         metadataTemplate = "********************************************************************************\n" +
-                "Arquivo criado pela aplicação " + appName + " para Android.\n" +
-                "Data de criação: " + currentDateTime + "\n" +
-                "Desenvolvido por: Pedro Duarte\n" +
-                "Versão 3.3 Novembro 2025\n" +
-                "A aplicação AppDrawer guarda dados de diversos sensores presentes no smartphone, nomeadamente acelerómetro, giroscópio, AHRS, e GPS. Para além disso, grava um vídeo da visão da câmara traseira do telemóvel.\n" +
-                "Smartphone utilizado:\n" +
-                "Fabricante - " + fabricante + "\n" +
-                "Modelo - " + modelo + "\n" +
-                "Versão SDK - " + versaoSDK + "\n" +
-                "Release do Android - " + versaoRelease + "\n" +
+                "File created by the application " + appName + " for Android.\n" +
+                "Creation date: " + currentDateTime + "\n" +
+                "Developed by: Pedro Duarte\n" +
+                "Version 3.3 November 2025\n" +
+                "The AppDrawer application stores data from various sensors available on the smartphone, namely accelerometer, gyroscope, AHRS, and GPS. In addition, it records a video from the rear camera view of the phone.\n" +
+                "Smartphone used:\n" +
+                "Manufacturer - " + fabricante + "\n" +
+                "Model - " + modelo + "\n" +
+                "SDK Version - " + versaoSDK + "\n" +
+                "Android Release - " + versaoRelease + "\n" +
                 "***********************************************************************************************\n" +
-                "Colunas do CSV:\n" +
-                "Sensor - Indica qual o sensor que recolheu os dados;\n" +
-                "Timestamp - Representa o momento (em nanossegundos) em que os dados foram recolhidos;\n" +
-                "Valor_X - Representa os valores do eixo X no caso do acelerómetro e do giroscópio, representa os valores do pitch no caso do AHRS, e representa o valor da latitude no caso do GPS;\n" +
-                "Valor_Y - Representa os valores do eixo Y no caso do acelerómetro e do giroscópio, representa os valores do roll no caso do AHRS, e representa o valor da longitude no caso do GPS;\n" +
-                "Valor_Z - Representa os valores do eixo Z no caso do acelerómetro e do giroscópio, representa os valores do yaw no caso do AHRS, e representa o valor da velocidade no caso do GPS;\n" +
+                "CSV columns:\n" +
+                "Sensor - Indicates which sensor collected the data;\n" +
+                "Timestamp - Represents the moment (in nanoseconds) when the data was collected;\n" +
+                "Value_X - Represents X-axis values for accelerometer and gyroscope, represents pitch for AHRS, and latitude for GPS;\n" +
+                "Value_Y - Represents Y-axis values for accelerometer and gyroscope, represents roll for AHRS, and longitude for GPS;\n" +
+                "Value_Z - Represents Z-axis values for accelerometer and gyroscope, represents yaw for AHRS, and speed for GPS;\n" +
                 "\n" +
-                "Descrição de Sensores:\n" +
-                "ACEL - Acelerómetro;\n" +
-                "GYRO - Giroscópio;\n" +
+                "Sensor Description:\n" +
+                "ACEL - Accelerometer;\n" +
+                "GYRO - Gyroscope;\n" +
                 "AHRS - Attitude and Heading Reference System;\n" +
-                "GPS - Sistema de posicionamento global\n" +
+                "GPS - Global Positioning System\n" +
                 "***********************************************************************************************\n" +
                 "Frequency Sampling:\n" +
-                "Acelerómetro - %s;\n" +
-                "Giroscópio - %s;\n" +
+                "Accelerometer - %s;\n" +
+                "Gyroscope - %s;\n" +
                 "AHRS - %s;\n" +
                 "GPS - %s;\n" +
                 "\n" +
-                "Unidades de Medida:\n" +
-                "Acelerómetro - aceleração em m/s^2;\n" +
-                "Giroscópio - velocidade angular em rad/s;\n" +
-                "AHRS - graus (todos os parâmetros);\n" +
-                "GPS - minutos e segundos (Valor_X e Valor_Y), e km/h (Valor_Z);\n" +
+                "Units of Measurement:\n" +
+                "Accelerometer - acceleration in m/s^2;\n" +
+                "Gyroscope - angular velocity in rad/s;\n" +
+                "AHRS - degrees (all parameters);\n" +
+                "GPS - minutes and seconds (Value_X and Value_Y), and km/h (Value_Z);\n" +
                 "***********************************************************************************************\n" +
-                "DADOS RECOLHIDOS:\n";
+                "COLLECTED DATA:";
     }
 
     public static FileHandler getInstance(Context context) {

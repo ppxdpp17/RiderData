@@ -16,7 +16,7 @@
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Envio dos Dados"
+            android:text="Data Storage"
             android:textColor="@color/white"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Resumo da Sessão"
+                    android:text="Session Summary"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold"/>
@@ -79,7 +79,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Opções de Envio"
+                    android:text="Storage Settings"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold"/>
@@ -88,21 +88,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Selecione os dados a enviar:"
+                    android:text="Select the data to store locally:"
                     android:textColor="#CCCCCC"/>
 
                 <CheckBox
                     android:id="@+id/checkSendVideo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Vídeo"
+                    android:text="Video"
                     android:textColor="@color/white"/>
 
                 <CheckBox
                     android:id="@+id/checkSendCsv"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Dados dos Sensores (CSV)"
+                    android:text="Sensor Data (CSV)"
                     android:textColor="@color/white"/>
 
             </LinearLayout>
@@ -113,7 +113,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Armazenar Sessão Localmente"
+            android:text="Store Session Locally"
             android:backgroundTint="@color/design_default_color_secondary"
             app:icon="@drawable/folder"
             app:iconSize="22dp"
@@ -126,7 +126,7 @@
             android:id="@+id/btnDiscard"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Descartar"
+            android:text="Discard"
             app:icon="@android:drawable/ic_menu_delete"
             android:backgroundTint="@color/design_default_color_error"
             app:layout_constraintEnd_toEndOf="parent"

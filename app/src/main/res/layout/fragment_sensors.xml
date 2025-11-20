@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Painel de Sensores"
+            android:text="Sensors Dashboard"
             android:textColor="@color/white"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -40,7 +40,7 @@
                     android:orientation="vertical"
                     android:padding="12dp">
                     <TextView
-                        android:text="Acelerómetro"
+                        android:text="Accelerometer"
                         android:textColor="@color/white"
                         android:textSize="18sp"
                         android:layout_width="wrap_content"
@@ -72,7 +72,7 @@
                     android:orientation="vertical"
                     android:padding="12dp">
                     <TextView
-                        android:text="Giroscópio"
+                        android:text="Gyroscope"
                         android:textColor="@color/white"
                         android:textSize="18sp"
                         android:layout_width="wrap_content"
@@ -163,7 +163,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Gráficos em Tempo Real"
+            android:text="Real Time Graphs"
             android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -178,14 +178,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Acelerómetro"
+                android:text="Accelerometer"
                 android:textColor="@color/white"
                 android:textSize="16sp" />
             <CheckBox
                 android:id="@+id/checkShowAccelChart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mostrar"
+                android:text="Show"
                 android:textColor="@color/white"
                 android:checked="true"/>
         </LinearLayout>
@@ -206,14 +206,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Giroscópio"
+                android:text="Gyroscope"
                 android:textColor="@color/white"
                 android:textSize="16sp" />
             <CheckBox
                 android:id="@+id/checkShowGyroChart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mostrar"
+                android:text="Show"
                 android:textColor="@color/white"
                 android:checked="true"/>
         </LinearLayout>
@@ -241,7 +241,7 @@
                 android:id="@+id/checkShowAhrsChart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mostrar"
+                android:text="Show"
                 android:textColor="@color/white"
                 android:checked="true"/>
         </LinearLayout>

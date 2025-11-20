@@ -128,9 +128,9 @@ public class DataFragment extends Fragment {
         double sizeInMB = totalSize / (1024.0 * 1024.0);
 
         StringBuilder summary = new StringBuilder();
-        summary.append(String.format(Locale.getDefault(), "Tamanho Total: %.2f MB\n", sizeInMB));
-        summary.append("Vídeo: ").append(hasVideo ? "Sim" : "Não").append("\n");
-        summary.append("Dados (CSV): ").append(hasCsv ? "Sim" : "Não");
+        summary.append(String.format(Locale.getDefault(), "Total Size: %.2f MB\n", sizeInMB));
+        summary.append("Video: ").append(hasVideo ? "Yes" : "No").append("\n");
+        summary.append("Data (CSV): ").append(hasCsv ? "Yes" : "No");
 
         tvSessionSummary.setText(summary.toString());
 

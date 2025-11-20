@@ -118,13 +118,13 @@ public class SettingsFragment extends Fragment {
     // 1. MOSTRAR O DIÁLOGO DE INSTRUÇÃO
     private void showPreCalibrationDialog() {
         new AlertDialog.Builder(getContext())
-                .setTitle("Calibrar Sensores")
-                .setMessage("Pouse o telemóvel numa superfície plana e mantenha-o imóvel.")
-                .setPositiveButton("Iniciar Calibração", (dialog, which) -> {
+                .setTitle("Calibrate Sensors")
+                .setMessage("Place your mobile phone on a flat surface and keep it still.")
+                .setPositiveButton("Start Calibration", (dialog, which) -> {
                     // Quando clica em "Iniciar", começa o processo real
                     startCalibrationProcess();
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 
@@ -132,8 +132,8 @@ public class SettingsFragment extends Fragment {
     private void startCalibrationProcess() {
         // Criar um diálogo que não pode ser cancelado enquanto calibra
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle("A Calibrar...");
-        builder.setMessage("Por favor aguarde, não toque no telemóvel.");
+        builder.setTitle("Calibrating...");
+        builder.setMessage("Please wait, do not touch the mobile phone.");
         builder.setCancelable(false); // Importante: impede fechar clicando fora
         progressDialog = builder.create();
         progressDialog.show();
@@ -165,8 +165,8 @@ public class SettingsFragment extends Fragment {
     private void showCompletionDialog(boolean success, String errorMsg) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         if (success) {
-            builder.setTitle("Sucesso");
-            builder.setMessage("Calibração Concluída!");
+            builder.setTitle("Success");
+            builder.setMessage("Calibration Completed!");
             builder.setIcon(android.R.drawable.ic_dialog_info);
         } else {
             builder.setTitle("Erro");

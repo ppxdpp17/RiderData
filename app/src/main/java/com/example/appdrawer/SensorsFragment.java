@@ -110,14 +110,14 @@ public class SensorsFragment extends Fragment {
 
     private void setupCharts() {
         //Configuração do gráfico do Acelerómetro
-        setupSingleChart(chartAccel, "Acelerómetro",
+        setupSingleChart(chartAccel, "Accelerometer",
                 createDataSet("Accel X", Color.RED),
                 createDataSet("Accel Y", Color.GREEN),
                 createDataSet("Accel Z", Color.BLUE)
         );
 
         //Configuração do gráfico do Giroscópio
-        setupSingleChart(chartGyro, "Giroscópio",
+        setupSingleChart(chartGyro, "Gyroscope",
                 createDataSet("Gyro X", Color.RED),
                 createDataSet("Gyro Y", Color.GREEN),
                 createDataSet("Gyro Z", Color.BLUE)

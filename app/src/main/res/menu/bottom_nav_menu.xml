@@ -4,15 +4,15 @@
     <item
         android:id="@+id/mapFragment"
         android:icon="@drawable/mapa"
-        android:title="Mapa" />
+        android:title="Map" />
 
     <item
         android:id="@+id/sensorsFragment"
         android:icon="@drawable/baseline_sensors_24"
-        android:title="Sensores" />
+        android:title="Sensors" />
 
     <item
         android:id="@+id/settingsFragment"
         android:icon="@drawable/settings"
-        android:title="Definições" />
+        android:title="Settings" />
 </menu>

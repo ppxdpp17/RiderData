@@ -137,7 +137,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Calibração de Sensores"
+                    android:text="Sensors Calibration"
                     android:textStyle="bold"
                     android:textColor="@color/white"
                     android:textSize="16sp"/>
@@ -146,7 +146,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Calibre o acelerómetro e o giroscópio para obter dados mais precisos."
+                    android:text="Calibrate the accelerometer and gyroscope to obtain more accurate data."
                     android:textColor="#B0B0B0"
                     android:textSize="14sp"/>
 
@@ -155,7 +155,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Calibrar Sensores"
+                    android:text="Calibrate Sensors"
                     android:backgroundTint="@color/design_default_color_secondary"
                     app:icon="@drawable/baseline_sensors_24"
                     style="@style/Widget.MaterialComponents.Button"/>

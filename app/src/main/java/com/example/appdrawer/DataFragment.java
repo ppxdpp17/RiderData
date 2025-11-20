@@ -59,6 +59,49 @@ public class DataFragment extends Fragment {
         setupButtons();
     }
 
+    private void setupButtons() {
+
+        // --- LÓGICA DO BOTÃO DESCARTAR ---
+        btnDiscard.setOnClickListener(v -> {
+            deleteDirectory(sessionDir);
+            Toast.makeText(getContext(), "Sessão descartada.", Toast.LENGTH_SHORT).show();
+            NavHostFragment.findNavController(this).popBackStack();
+        });
+
+        // --- LÓGICA DO BOTÃO GUARDAR ---
+        btnSave.setOnClickListener(v -> {
+            if (sessionDir != null && sessionDir.exists()) {
+                File[] files = sessionDir.listFiles();
+
+                boolean keepVideo = checkSendVideo.isChecked();
+                boolean keepCsv = checkSendCsv.isChecked();
+
+                if (files != null) {
+                    for (File file : files) {
+                        if (file.getName().endsWith(".mp4") && !keepVideo) {
+                            file.delete();
+                        }
+                        if (file.getName().endsWith(".csv") && !keepCsv) {
+                            file.delete();
+                        }
+                    }
+                }
+
+                // Verificação se a pasta ficou vazia
+                if (sessionDir.list() != null && sessionDir.list().length == 0) {
+                    sessionDir.delete();
+                    Toast.makeText(getContext(), "Nada selecionado. Sessão apagada.", Toast.LENGTH_SHORT).show();
+                } else {
+                    // --- ALTERADO: Toast com o caminho da pasta ---
+                    // Usamos LENGTH_LONG porque o caminho pode ser comprido
+                    Toast.makeText(getContext(), "Sessão guardada localmente em:\n" + sessionDir.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                }
+            }
+
+            NavHostFragment.findNavController(this).popBackStack();
+        });
+    }
+
     private void analyzeSessionData() {
         if (sessionDir == null || !sessionDir.exists()) {
             tvSessionSummary.setText("Erro: Pasta da sessão não encontrada.");
@@ -104,51 +147,6 @@ public class DataFragment extends Fragment {
         // Se o ficheiro não existir, garantimos que não está marcado
         if (!hasVideo) checkSendVideo.setChecked(false);
         if (!hasCsv) checkSendCsv.setChecked(false);
-    }
-
-    private void setupButtons() {
-
-        // --- LÓGICA DO BOTÃO DESCARTAR ---
-        btnDiscard.setOnClickListener(v -> {
-            // Apaga tudo (pasta inteira)
-            deleteDirectory(sessionDir);
-            Toast.makeText(getContext(), "Sessão descartada.", Toast.LENGTH_SHORT).show();
-            NavHostFragment.findNavController(this).popBackStack();
-        });
-
-        // --- LÓGICA DO BOTÃO GUARDAR (SOLUÇÃO PARTE 2) ---
-        btnSave.setOnClickListener(v -> {
-            if (sessionDir != null && sessionDir.exists()) {
-                File[] files = sessionDir.listFiles();
-
-                boolean keepVideo = checkSendVideo.isChecked();
-                boolean keepCsv = checkSendCsv.isChecked();
-
-                if (files != null) {
-                    for (File file : files) {
-                        // Se for vídeo E o user NÃO quis guardar vídeo -> APAGAR
-                        if (file.getName().endsWith(".mp4") && !keepVideo) {
-                            file.delete();
-                        }
-                        // Se for CSV E o user NÃO quis guardar CSV -> APAGAR
-                        if (file.getName().endsWith(".csv") && !keepCsv) {
-                            file.delete();
-                        }
-                    }
-                }
-
-                // Verificação extra: Se o utilizador desmarcou tudo, apagamos a pasta vazia?
-                // (Opcional: Se quiser manter a pasta mesmo vazia, remova este bloco)
-                if (sessionDir.list() != null && sessionDir.list().length == 0) {
-                    sessionDir.delete();
-                    Toast.makeText(getContext(), "Nada selecionado. Sessão apagada.", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(getContext(), "Seleção guardada localmente.", Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            NavHostFragment.findNavController(this).popBackStack();
-        });
     }
 
     private void disableControls() {

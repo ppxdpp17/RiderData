@@ -197,7 +197,6 @@ public class MainViewModel extends AndroidViewModel implements GPSHandler.GPSDat
         boolean isGyroEnabled = prefs.getBoolean("sensor_gyro_enabled", true);
         boolean isAhrsEnabled = prefs.getBoolean("sensor_ahrs_enabled", true);
 
-        // As chamadas agora vão para o serviço
         recordingService.toggleAccelerometer(isAccelEnabled);
         recordingService.toggleGyroscope(isGyroEnabled);
         recordingService.toggleAhrs(isAhrsEnabled);

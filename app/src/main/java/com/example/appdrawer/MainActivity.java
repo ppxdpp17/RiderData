@@ -71,7 +71,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // --- 1. Inicializar o Launcher de Permissões ---
-        // Fazemos isto primeiro, antes de qualquer lógica
         initializePermissionLauncher();
 
         // --- 2. Mostrar a UI (o ecrã) ---
@@ -86,7 +85,6 @@ public class MainActivity extends AppCompatActivity {
         mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
         // --- 4. Pedir Permissões ---
-        // A chamada ao serviço foi REMOVIDA daqui
         askForPermissions();
     }
 

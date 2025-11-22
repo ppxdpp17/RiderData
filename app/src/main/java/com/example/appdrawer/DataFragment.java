@@ -92,7 +92,6 @@ public class DataFragment extends Fragment {
                     sessionDir.delete();
                     Toast.makeText(getContext(), "Nothing selected. Session deleted.", Toast.LENGTH_SHORT).show();
                 } else {
-                    // --- ALTERADO: Toast com o caminho da pasta ---
                     // Usamos LENGTH_LONG porque o caminho pode ser comprido
                     Toast.makeText(getContext(), "Session saved locally in:\n" + sessionDir.getAbsolutePath(), Toast.LENGTH_LONG).show();
                 }

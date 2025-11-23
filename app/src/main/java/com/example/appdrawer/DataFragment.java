@@ -1,7 +1,5 @@
 package com.example.appdrawer;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,7 +23,6 @@ public class DataFragment extends Fragment {
     private File sessionDir;
     private TextView tvSessionSummary;
 
-    // Componentes UI
     private Button btnSave, btnDiscard;
     private CheckBox checkSendVideo, checkSendCsv;
 
@@ -48,7 +45,7 @@ public class DataFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Ligar UI
+        //Ligar UI
         tvSessionSummary = view.findViewById(R.id.tvSessionSummary);
         btnSave = view.findViewById(R.id.btnSave);
         btnDiscard = view.findViewById(R.id.btnDiscard);
@@ -133,7 +130,7 @@ public class DataFragment extends Fragment {
 
         tvSessionSummary.setText(summary.toString());
 
-        // --- SOLUÇÃO PARTE 1: MARCAR POR DEFEITO ---
+        // --- MARCAR POR DEFEITO ---
 
         // 1. Habilita a checkbox apenas se o ficheiro existir
         checkSendVideo.setEnabled(hasVideo);

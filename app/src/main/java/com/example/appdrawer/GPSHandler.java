@@ -62,7 +62,7 @@ public class GPSHandler {
                 .setMinUpdateIntervalMillis(100) // Intervalo mínimo de 100ms
                 .build();
 
-        // Verifica as permissões (essencial para o FusedLocationProvider)
+        // Verifica as permissões
         if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             Log.e("GPSHandler", "Permissão de localização em falta. Não é possível iniciar updates.");
@@ -89,9 +89,7 @@ public class GPSHandler {
         if (fileHandler != null && fileHandler.isRecording()) {
             float speedKmh = location.getSpeed() * 3.6f;
 
-            // --- CORREÇÃO DE TIMESTAMP ---
             // Obtém o tempo em nanossegundos desde o boot.
-            // Este é o *mesmo relógio* que o event.timestamp dos outros sensores.
             long timestampNanos = location.getElapsedRealtimeNanos();
 
             String line = String.format(Locale.US, "GPS,%d,%.8f,%.8f,%.2f\n",

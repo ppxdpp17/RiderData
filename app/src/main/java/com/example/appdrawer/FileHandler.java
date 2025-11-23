@@ -34,7 +34,7 @@ public class FileHandler {
         String appName = getApplicationName();
         String currentDateTime = getFormattedDateTime();
 
-        // CORREÇÃO: A atribuição da string de metadados que estava em falta
+        //A atribuição da string de metadados que estava em falta
         metadataTemplate = "********************************************************************************\n" +
                 "File created by the application " + appName + " for Android.\n" +
                 "Creation date: " + currentDateTime + "\n" +

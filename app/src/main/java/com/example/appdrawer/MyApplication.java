@@ -6,8 +6,8 @@ public class MyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Configura o User Agent para o OSMDroid
-        // Isto é essencial para que os mapas carreguem
+        //Configura o User Agent para o OSMDroid
+        //Isto é essencial para que os mapas carreguem
         Configuration.getInstance().setUserAgentValue(getPackageName());
     }
 }

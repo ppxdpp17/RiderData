@@ -75,7 +75,7 @@ public class RecordingService extends Service implements LifecycleOwner {
         sensorHandler = new SensorHandler(this, fileHandler, null);
         gpsHandler = new GPSHandler(this, fileHandler, null);
 
-        // Inicializar o CameraProvider (sem listeners aqui, é mais simples)
+        // Inicializar o CameraProvider
         cameraProviderFuture = ProcessCameraProvider.getInstance(this);
 
         // Inicializar o WakeLock
@@ -195,7 +195,6 @@ public class RecordingService extends Service implements LifecycleOwner {
     }
 
     private void createNotificationChannel() {
-        // CORRIGIDO: Adicionada a verificação da versão do Android
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel serviceChannel = new NotificationChannel(
                     CHANNEL_ID,
@@ -247,7 +246,7 @@ public class RecordingService extends Service implements LifecycleOwner {
                 // --- SINAL VERDE ---
                 // Avisa o ViewModel que a câmara está 100% pronta e o videoHandler existe.
                 if (dataListener != null) {
-                    dataListener.onCameraReady(); // Este é o novo sinal
+                    dataListener.onCameraReady();
                 }
 
             } catch (ExecutionException | InterruptedException e) {
@@ -333,7 +332,6 @@ public class RecordingService extends Service implements LifecycleOwner {
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("navigate_to", "map"); // Sinaliza para abrir o mapa
 
-        // --- CORREÇÃO DE NAVEGAÇÃO ---
         // Estas flags garantem que, ao clicar na notificação, a sua Activity
         // existente é trazida para a frente, em vez de criar uma nova.
         // Isto evita problemas de estado (como o "recording already in progress").
@@ -343,7 +341,6 @@ public class RecordingService extends Service implements LifecycleOwner {
 
         PendingIntent pendingIntent = PendingIntent.getActivity(this,
                 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        // --- FIM DA CORREÇÃO ---
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("RiderData — gravação ativa")

@@ -74,20 +74,20 @@ public class MapFragment extends Fragment {
             }
 
             if (isCurrentlyRecording != null && isCurrentlyRecording) {
-                // Se já está a gravar -> parar
+                //Se já está a gravar -> parar
                 mainViewModel.stopRecording();
             } else {
-                // Se não está a gravar -> iniciar
+                //Se não está a gravar -> iniciar
                 mainViewModel.startRecording();
             }
         });
     }
 
     private void setupObservers() {
-        fabRecord.setEnabled(false); // Começa desativado por defeito
+        fabRecord.setEnabled(false); //Começa desativado por defeito
 
-        // NOVO: Observador para o estado da CÂMARA
-        // O botão só fica ativo quando o RecordingService der o "sinal verde"
+        //Observador para o estado da CÂMARA
+        //O botão só fica ativo quando o RecordingService der o "sinal verde"
         mainViewModel.isCameraReady.observe(getViewLifecycleOwner(), isReady -> {
             if (isReady != null && isReady) {
                 fabRecord.setEnabled(true);
@@ -103,7 +103,7 @@ public class MapFragment extends Fragment {
                     fabRecord.setImageResource(R.drawable.start);
                 }
             }
-            // Garante que o botão está clicável se a câmara estiver pronta
+            //Garante que o botão está clicável se a câmara estiver pronta
             if(mainViewModel.isCameraReady.getValue() != null && mainViewModel.isCameraReady.getValue()){
                 fabRecord.setEnabled(true);
             }
@@ -151,7 +151,7 @@ public class MapFragment extends Fragment {
         super.onResume();
         mapView.onResume();
         mainViewModel.startGpsUpdates();
-        // Quando o fragment fica visível, LIGAMOS a preview
+        // Quando o fragment fica visível, LIGA a preview
         mainViewModel.attachPreview(previewView);
     }
 
@@ -160,7 +160,7 @@ public class MapFragment extends Fragment {
         super.onPause();
         mapView.onPause();
         mainViewModel.stopGpsUpdates();
-        // Quando o fragment fica invisível, DESLIGAMOS a preview
+        // Quando o fragment fica invisível, DESLIGA a preview
         mainViewModel.detachPreview();
     }
 
@@ -178,31 +178,29 @@ public class MapFragment extends Fragment {
         myLocationOverlay.setDrawAccuracyEnabled(false);
 
 
-
-
         myLocationOverlay.enableMyLocation();
         myLocationOverlay.enableFollowLocation();
         mapView.getOverlays().add(myLocationOverlay);
     }
 
-    // Método auxiliar para converter Vector Drawable ou PNG em Bitmap
+    //Método auxiliar para converter Vector Drawable ou PNG em Bitmap
     private Bitmap getBitmapFromDrawable(int drawableRes, int widthPx, int heightPx) {
         Drawable drawable = ContextCompat.getDrawable(requireContext(), drawableRes);
         if (drawable == null) return null;
 
-        // Cria o bitmap com o tamanho EXATO que pedimos
+        //Cria o bitmap com o tamanho EXATO que pedimos
         Bitmap bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888);
 
         Canvas canvas = new Canvas(bitmap);
-        // Define os limites do desenho para preencher o tamanho pedido
+        //Define os limites do desenho para preencher o tamanho pedido
         drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
         drawable.draw(canvas);
 
         return bitmap;
     }
 
-    // Método auxiliar para converter DP (Density-independent Pixels) em PX (Pixeis reais)
-    // Isto é CRUCIAL para que o ícone tenha o mesmo tamanho físico em qualquer telemóvel
+    //Método auxiliar para converter DP (Density-independent Pixels) em PX (Pixeis reais)
+    //Isto é CRUCIAL para que o ícone tenha o mesmo tamanho físico em qualquer telemóvel
     private int dpToPx(int dp) {
         float density = getResources().getDisplayMetrics().density;
         return Math.round(dp * density);

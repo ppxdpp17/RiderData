@@ -66,7 +66,7 @@ public class SensorsFragment extends Fragment {
 
 
     //Throttling
-    // Aumentar a frequência da UI para ~60 FPS (1000ms / 16ms ≈ 60)
+    //Aumentar a frequência da UI para ~60 FPS (1000ms / 16ms ≈ 60)
     private static final long UI_UPDATE_INTERVAL_MS = 16;
     //Um cronómetro para cada gráfico
     private long lastAccelChartUpdate = 0;
@@ -162,14 +162,14 @@ public class SensorsFragment extends Fragment {
     private void loadSettingsAndObserveData() {
         SharedPreferences prefs = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
 
-        // Carrega o estado dos switches e aplica-os
+        //Carrega o estado dos switches e aplica-os
         switchAccel.setChecked(prefs.getBoolean("sensor_accel_enabled", true));
         switchGyro.setChecked(prefs.getBoolean("sensor_gyro_enabled", true));
         switchAhrs.setChecked(prefs.getBoolean("sensor_ahrs_enabled", true));
         switchGps.setChecked(prefs.getBoolean("sensor_gps_enabled", true));
 
 
-        // Começa a observar os dados vindos do ViewModel
+        //Começa a observar os dados vindos do ViewModel
         mainViewModel.accelData.observe(getViewLifecycleOwner(), data -> updateAccelUI(data[0], data[1], data[2]));
         mainViewModel.gyroData.observe(getViewLifecycleOwner(), data -> updateGyroUI(data[0], data[1], data[2]));
         mainViewModel.ahrsData.observe(getViewLifecycleOwner(), data -> updateAhrsUI(data[0], data[1], data[2]));
@@ -199,7 +199,7 @@ public class SensorsFragment extends Fragment {
     }
 
     private void setupSwitchListeners() {
-        // Os listeners agora apenas dizem ao ViewModel o que fazer
+        //Os listeners apenas dizem ao ViewModel o que fazer
         switchAccel.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleAccelerometer(isChecked));
         switchGyro.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleGyroscope(isChecked));
         switchAhrs.setOnCheckedChangeListener((buttonView, isChecked) -> mainViewModel.toggleAhrs(isChecked));
@@ -207,7 +207,7 @@ public class SensorsFragment extends Fragment {
 
         SharedPreferences.Editor editor = requireActivity().getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE).edit();
 
-        // Adicione estes listeners para os checkboxes de visibilidade
+        //Listeners para os checkboxes de visibilidade
         checkShowAccelChart.setOnCheckedChangeListener((buttonView, isChecked) -> {
             editor.putBoolean(SettingsFragment.KEY_SHOW_ACCEL_CHART, isChecked).apply();
             chartAccel.setVisibility(isChecked ? View.VISIBLE : View.GONE);
@@ -229,7 +229,7 @@ public class SensorsFragment extends Fragment {
 
         long now = System.currentTimeMillis();
         if (now - lastAccelChartUpdate < UI_UPDATE_INTERVAL_MS) {
-            return; // Ignora se a atualização for demasiado rápida
+            return; //Ignora se a atualização for demasiado rápida
         }
         lastAccelChartUpdate = now;
         updateChart(chartAccel, x, y, z);

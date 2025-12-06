@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 public class SensorCalibrator implements SensorEventListener {
 
-    // Chaves para guardar os valores de bias
+    //Chaves para guardar os valores de bias
     public static final String BIAS_ACCEL_X = "bias_accel_x";
     public static final String BIAS_ACCEL_Y = "bias_accel_y";
     public static final String BIAS_ACCEL_Z = "bias_accel_z";
@@ -29,9 +29,9 @@ public class SensorCalibrator implements SensorEventListener {
 
     private final ArrayList<float[]> accelSamples = new ArrayList<>();
     private final ArrayList<float[]> gyroSamples = new ArrayList<>();
-    private static final int NUM_SAMPLES = 500; // Número de amostras a recolher
+    private static final int NUM_SAMPLES = 500; //Número de amostras a recolher para calibração
 
-    // Interface para notificar o Fragmento quando a calibração terminar
+    //Interface para notificar o Fragment quando a calibração terminar
     public interface CalibrationCallback {
         void onCalibrationComplete();
         void onCalibrationFailed(String error);
@@ -45,7 +45,7 @@ public class SensorCalibrator implements SensorEventListener {
         this.prefs = context.getSharedPreferences(SettingsFragment.PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    // Método público para iniciar o processo
+    //Método público para iniciar o processo
     public void startCalibration() {
         if (accelerometer == null || gyroscope == null) {
             callback.onCalibrationFailed("Sensores não disponíveis.");
@@ -71,7 +71,7 @@ public class SensorCalibrator implements SensorEventListener {
             }
         }
 
-        // Quando tivermos amostras suficientes de ambos, calculamos a média
+        //Quando houver amostras suficientes de ambos, calcula-se a média
         if (accelSamples.size() == NUM_SAMPLES && gyroSamples.size() == NUM_SAMPLES) {
             sensorManager.unregisterListener(this);
             calculateAndSaveChanges();
@@ -84,16 +84,17 @@ public class SensorCalibrator implements SensorEventListener {
 
         SharedPreferences.Editor editor = prefs.edit();
 
-        // ATENÇÃO: O acelerómetro em repouso deve ler [0, 0, 9.8].
-        // O "bias" é o erro em relação a isso, mas a gravidade (eixo Z) varia.
-        // Para simplificar, vamos assumir que o "bias" é apenas o desvio do zero
-        // para os eixos X e Y. O Z é dominado pela gravidade.
-        // O Giroscópio, no entanto, deve ser [0, 0, 0].
+        //O acelerómetro em repouso deve ler [0, 0, 9.8].
+        //O "bias" é o erro em relação a isso, mas a gravidade (eixo Z) varia.
+        //Para simplificar, assume-se que o "bias" é apenas o desvio do zero
+        //para os eixos X e Y. O Z é dominado pela gravidade.
+        //O Giroscópio, no entanto, deve ser [0, 0, 0].
 
         editor.putFloat(BIAS_ACCEL_X, accelBias[0]);
         editor.putFloat(BIAS_ACCEL_Y, accelBias[1]);
-        // Não calibramos o Z do acelerómetro desta forma simples
-        editor.putFloat(BIAS_ACCEL_Z, 0.0f); // ou accelBias[2] se quisermos (menos recomendado)
+
+        //Não calibramos o Z do acelerómetro desta forma simples
+        editor.putFloat(BIAS_ACCEL_Z, 0.0f);
 
         editor.putFloat(BIAS_GYRO_X, gyroBias[0]);
         editor.putFloat(BIAS_GYRO_Y, gyroBias[1]);
@@ -101,7 +102,7 @@ public class SensorCalibrator implements SensorEventListener {
 
         editor.apply();
 
-        // Notifica o Fragmento (na thread principal)
+        //Notifica o Fragment (na thread principal)
         new Handler(Looper.getMainLooper()).post(callback::onCalibrationComplete);
     }
 

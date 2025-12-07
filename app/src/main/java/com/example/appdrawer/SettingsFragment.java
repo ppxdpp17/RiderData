@@ -41,7 +41,7 @@ public class SettingsFragment extends Fragment {
     //Componentes da UI
     private SwitchMaterial switchLocal, switchServer;
     private CheckBox checkBuraco, checkAgressiva, checkLomba;
-    private Button btnCalibrate; // O novo botão
+    private Button btnCalibrate;
     private AlertDialog progressDialog;
 
     @Override
@@ -64,85 +64,45 @@ public class SettingsFragment extends Fragment {
 
     //Método para ligar as variáveis aos componentes do XML
     private void initViews(View view) {
-        //switchLocal = view.findViewById(R.id.switchLocal);
-        //switchServer = view.findViewById(R.id.switchServer);
-        //checkBuraco = view.findViewById(R.id.checkBuraco);
-        //checkAgressiva = view.findViewById(R.id.checkAgressiva);
-        //checkLomba = view.findViewById(R.id.checkLomba);
-
-        // Ligar o novo botão (assumindo que tem o ID @id/btnCalibrate no XML)
         btnCalibrate = view.findViewById(R.id.btnCalibrate);
     }
-
-    //Método para carregar as preferências guardadas (ou por default) e atualizar a UI
-//    private void loadSettings() {
-//        //Opções de armazenamento (local por default)
-//        switchLocal.setChecked(sharedPreferences.getBoolean(KEY_LOCAL_STORAGE, true));
-//        switchServer.setChecked(sharedPreferences.getBoolean(KEY_AUTO_SEND, false));
-//
-//        //Carregar alertas (apenas condução agressiva por default
-//        checkBuraco.setChecked(sharedPreferences.getBoolean(KEY_BURACO, false));
-//        checkAgressiva.setChecked(sharedPreferences.getBoolean(KEY_AGRESsiva, true));
-//        checkLomba.setChecked(sharedPreferences.getBoolean(KEY_LOMBA, false));
-//    }
 
     //Método para configurar os listeners que guardam as alterações
     private void setupListeners() {
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
-//        switchLocal.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//            editor.putBoolean(KEY_LOCAL_STORAGE, isChecked).apply();
-//        });
-//
-//        switchServer.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//            editor.putBoolean(KEY_AUTO_SEND, isChecked).apply();
-//        });
-//
-//        //Adicionar listeners para os checkboxes aqui
-//        checkBuraco.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//            editor.putBoolean(KEY_BURACO, isChecked).apply();
-//        });
-//
-//        checkAgressiva.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//            editor.putBoolean(KEY_AGRESsiva, isChecked).apply();
-//        });
-//
-//        checkLomba.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//            editor.putBoolean(KEY_LOMBA, isChecked).apply();
-//        });
-
         //Listener de calibração
         btnCalibrate.setOnClickListener(v -> showPreCalibrationDialog());
     }
 
-    // 1. MOSTRAR O DIÁLOGO DE INSTRUÇÃO
+    //1 - MOSTRAR O DIÁLOGO DE INSTRUÇÃO
     private void showPreCalibrationDialog() {
         new AlertDialog.Builder(getContext())
                 .setTitle("Calibrate Sensors")
                 .setMessage("Place your mobile phone on a flat surface and keep it still.")
                 .setPositiveButton("Start Calibration", (dialog, which) -> {
-                    // Quando clica em "Iniciar", começa o processo real
+                    //Quando clica em "Iniciar", começa o processo
                     startCalibrationProcess();
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    // 2. MOSTRAR "A CALIBRAR" E EXECUTAR
+    //2 - MOSTRAR "A CALIBRAR" E EXECUTAR CALIBRAÇÃO
     private void startCalibrationProcess() {
-        // Criar um diálogo que não pode ser cancelado enquanto calibra
+        //Criar um dialogue que não pode ser cancelado enquanto calibra
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Calibrating...");
         builder.setMessage("Please wait, do not touch the mobile phone.");
-        builder.setCancelable(false); // Importante: impede fechar clicando fora
+        builder.setCancelable(false); //Importante: impede fechar clicando fora
         progressDialog = builder.create();
         progressDialog.show();
 
-        // Iniciar o SensorCalibrator
+        //Iniciar o SensorCalibrator
         SensorCalibrator calibrator = new SensorCalibrator(requireContext(), new SensorCalibrator.CalibrationCallback() {
             @Override
             public void onCalibrationComplete() {
-                // 3. FECHAR "A CALIBRAR" E MOSTRAR "CONCLUÍDO"
+                //3 - FECHAR "A CALIBRAR" E MOSTRAR "CONCLUÍDO"
                 if (progressDialog != null && progressDialog.isShowing()) {
                     progressDialog.dismiss();
                 }
@@ -161,7 +121,7 @@ public class SettingsFragment extends Fragment {
         calibrator.startCalibration();
     }
 
-    // 3. DIÁLOGO FINAL
+    //3 - DIALOGUE FINAL
     private void showCompletionDialog(boolean success, String errorMsg) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         if (success) {

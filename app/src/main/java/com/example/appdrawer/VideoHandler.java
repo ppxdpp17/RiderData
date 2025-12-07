@@ -28,14 +28,14 @@ import java.util.Locale;
 public class VideoHandler {
 
     private final Context context;
-    private final LifecycleOwner serviceLifecycleOwner; // Ciclo de vida do Serviço
+    private final LifecycleOwner serviceLifecycleOwner; //Ciclo de vida do Serviço
     private final ProcessCameraProvider cameraProvider;
 
     private final Preview preview;
     private final VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
 
-    // Flag para garantir que ligamos a câmara ao serviço apenas UMA VEZ
+    //Flag para garantir que ligamos a câmara ao serviço apenas uma vez
     private boolean isCameraBoundToService = false;
 
     public VideoHandler(Context context, LifecycleOwner serviceLifecycleOwner, ProcessCameraProvider cameraProvider) {
@@ -43,7 +43,7 @@ public class VideoHandler {
         this.serviceLifecycleOwner = serviceLifecycleOwner;
         this.cameraProvider = cameraProvider;
 
-        // 1. Criar os "casos de uso" (são apenas objetos)
+        //Criar os "casos de uso" (objetos)
         preview = new Preview.Builder().build();
         Recorder recorder = new Recorder.Builder()
                 .setQualitySelector(QualitySelector.from(Quality.FHD))
@@ -51,19 +51,19 @@ public class VideoHandler {
         videoCapture = VideoCapture.withOutput(recorder);
     }
 
-    // Método chamado pelo Serviço para ligar a câmara ao seu próprio ciclo de vida
-    // Isto mantém a câmara viva em segundo plano
+    //Método chamado pelo Serviço para ligar a câmara ao seu próprio ciclo de vida
+    //Isto mantém a câmara viva em segundo plano
     public void bindCameraToServiceLifecycle() {
-        if (isCameraBoundToService) return; // Já está ligado
+        if (isCameraBoundToService) return; //Já está ligado
 
         try {
             Log.d("VideoHandler", "Ligando a câmara ao ciclo de vida do Serviço.");
-            cameraProvider.unbindAll(); // Limpa tudo antes da primeira ligação
+            cameraProvider.unbindAll(); //Limpa tudo antes da primeira ligação
 
             CameraSelector cameraSelector = new CameraSelector.Builder()
                     .requireLensFacing(CameraSelector.LENS_FACING_BACK).build();
 
-            // Liga AMBOS (Preview e VideoCapture) ao ciclo de vida do SERVIÇO
+            //Liga AMBOS (Preview e VideoCapture) ao ciclo de vida do SERVIÇO
             cameraProvider.bindToLifecycle(serviceLifecycleOwner, cameraSelector, preview, videoCapture);
             isCameraBoundToService = true;
 
@@ -72,28 +72,28 @@ public class VideoHandler {
         }
     }
 
-    // Método chamado em onResume() do Fragmento
+    //Método chamado em onResume() do Fragmento
     public void linkPreviewToFragment(PreviewView previewView) {
-        // 1. Garante que a câmara está ligada ao serviço
+        //Garante que a câmara está ligada ao serviço
         bindCameraToServiceLifecycle();
 
         previewView.setVisibility(View.VISIBLE);
         previewView.bringToFront();
         previewView.requestLayout();
 
-        // 2. Apenas liga a SUPERFÍCIE da UI ao caso de uso "Preview" (que já existe)
+        //Apenas liga a SUPERFÍCIE da UI ao caso de uso "Preview"
         Log.d("VideoHandler", "Ligando a preview do Fragmento.");
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
     }
 
-    // Método chamado em onPause() do Fragmento
+    //Método chamado em onPause() do Fragment
     public void unlinkPreviewFromFragment() {
-        // Apenas desliga a SUPERFÍCIE, NUNCA chama unbindAll()
+        //Apenas desliga a uperfície, nunca chama unbindAll()
         Log.d("VideoHandler", "Desligando a preview do Fragmento.");
         preview.setSurfaceProvider(null);
     }
 
-    // O método de gravação agora é muito mais simples
+    //Método de gravação
     @SuppressLint("MissingPermission")
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) {
@@ -112,7 +112,7 @@ public class VideoHandler {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             pendingRecording.withAudioEnabled();
         } else {
-            Log.w("VideoHandler", "Permissão RECORD_AUDIO não concedida. Gravando vídeo sem áudio.");
+            Log.w("VideoHandler", "Permissão RECORD_AUDIO não concedida. A gravar vídeo sem áudio.");
         }
 
         activeRecording = pendingRecording.start(ContextCompat.getMainExecutor(context), event -> {
@@ -133,6 +133,6 @@ public class VideoHandler {
             activeRecording.stop();
             activeRecording = null;
         }
-        // NÃO desligamos o videoCapture. Ele fica ligado ao serviço até o serviço ser destruído.
+        //Não desliga o videoCapture. Ele fica ligado ao serviço até o serviço ser destruído.
     }
 }

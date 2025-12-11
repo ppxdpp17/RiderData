@@ -254,11 +254,19 @@ public class RecordingService extends Service implements LifecycleOwner {
             }
         }, ContextCompat.getMainExecutor(this));
     }
-
     public void detachPreview() {
         if (videoHandler != null) {
-            // Apenas desliga a UI, não "mata" a câmara
+            // 1. Desliga sempre a superfície visual (o ecrã fica preto/pausa)
             videoHandler.unlinkPreviewFromFragment();
+
+            // 2. LÓGICA INTELIGENTE:
+            // Se NÃO estivermos a gravar vídeo, podemos desligar a câmara completamente
+            // para poupar bateria e arrefecer o telemóvel.
+            if (!videoHandler.isRecording()) {
+                videoHandler.unbindCamera();
+            }
+            // Se estivermos a gravar, NÃO desligamos (unbind),
+            // senão a gravação para.
         }
     }
 

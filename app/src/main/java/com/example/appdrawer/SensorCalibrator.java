@@ -48,7 +48,7 @@ public class SensorCalibrator implements SensorEventListener {
     //Método público para iniciar o processo
     public void startCalibration() {
         if (accelerometer == null || gyroscope == null) {
-            callback.onCalibrationFailed("Sensores não disponíveis.");
+            callback.onCalibrationFailed("Sensors unavailable.");
             return;
         }
 
@@ -121,6 +121,6 @@ public class SensorCalibrator implements SensorEventListener {
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // Não é necessário
+        //Não é necessário
     }
 }

@@ -29,9 +29,6 @@ public class SettingsFragment extends Fragment {
     public static final String KEY_AHRS_FREQ = "ahrs_freq";
     public static final String KEY_LOCAL_STORAGE = "local_storage";
     public static final String KEY_AUTO_SEND = "auto_send";
-    public static final String KEY_BURACO = "buraco";
-    public static final String KEY_AGRESsiva = "agressiva";
-    public static final String KEY_LOMBA = "lomba";
     public static final String KEY_SHOW_ACCEL_CHART = "show_accel_chart";
     public static final String KEY_SHOW_GYRO_CHART = "show_gyro_chart";
     public static final String KEY_SHOW_AHRS_CHART = "show_ahrs_chart";
@@ -129,8 +126,8 @@ public class SettingsFragment extends Fragment {
             builder.setMessage("Calibration Completed!");
             builder.setIcon(android.R.drawable.ic_dialog_info);
         } else {
-            builder.setTitle("Erro");
-            builder.setMessage("Falha: " + errorMsg);
+            builder.setTitle("Error");
+            builder.setMessage("Failure: " + errorMsg);
             builder.setIcon(android.R.drawable.ic_dialog_alert);
         }
         builder.setPositiveButton("OK", null);

@@ -58,14 +58,14 @@ public class DataFragment extends Fragment {
 
     private void setupButtons() {
 
-        // --- LÓGICA DO BOTÃO DESCARTAR ---
+        //---LÓGICA DO BOTÃO DESCARTAR---
         btnDiscard.setOnClickListener(v -> {
             deleteDirectory(sessionDir);
             Toast.makeText(getContext(), "Session discarded.", Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).popBackStack();
         });
 
-        // --- LÓGICA DO BOTÃO GUARDAR ---
+        //---LÓGICA DO BOTÃO GUARDAR---
         btnSave.setOnClickListener(v -> {
             if (sessionDir != null && sessionDir.exists()) {
                 File[] files = sessionDir.listFiles();
@@ -84,12 +84,12 @@ public class DataFragment extends Fragment {
                     }
                 }
 
-                // Verificação se a pasta ficou vazia
+                //Verificação se a pasta ficou vazia
                 if (sessionDir.list() != null && sessionDir.list().length == 0) {
                     sessionDir.delete();
                     Toast.makeText(getContext(), "Nothing selected. Session deleted.", Toast.LENGTH_SHORT).show();
                 } else {
-                    // Usamos LENGTH_LONG porque o caminho pode ser comprido
+                    //Usamos LENGTH_LONG porque o caminho pode ser comprido
                     Toast.makeText(getContext(), "Session saved locally in:\n" + sessionDir.getAbsolutePath(), Toast.LENGTH_LONG).show();
                 }
             }
@@ -100,14 +100,14 @@ public class DataFragment extends Fragment {
 
     private void analyzeSessionData() {
         if (sessionDir == null || !sessionDir.exists()) {
-            tvSessionSummary.setText("Erro: Pasta da sessão não encontrada.");
+            tvSessionSummary.setText("Error: Session path not found.");
             disableControls();
             return;
         }
 
         File[] files = sessionDir.listFiles();
         if (files == null) {
-            tvSessionSummary.setText("Erro: Não foi possível ler os ficheiros.");
+            tvSessionSummary.setText("Error: Could not read files.");
             return;
         }
 
@@ -130,17 +130,16 @@ public class DataFragment extends Fragment {
 
         tvSessionSummary.setText(summary.toString());
 
-        // --- MARCAR POR DEFEITO ---
-
-        // 1. Habilita a checkbox apenas se o ficheiro existir
+        //---MARCAR POR DEFEITO---
+        //Habilita a checkbox apenas se o ficheiro existir
         checkSendVideo.setEnabled(hasVideo);
         checkSendCsv.setEnabled(hasCsv);
 
-        // 2. Marca a checkbox (Checked = true) se o ficheiro existir
+        //Marca a checkbox (Checked = true) se o ficheiro existir
         checkSendVideo.setChecked(hasVideo);
         checkSendCsv.setChecked(hasCsv);
 
-        // Se o ficheiro não existir, garantimos que não está marcado
+        //Se o ficheiro não existir, garantimos que não está marcado
         if (!hasVideo) checkSendVideo.setChecked(false);
         if (!hasCsv) checkSendCsv.setChecked(false);
     }

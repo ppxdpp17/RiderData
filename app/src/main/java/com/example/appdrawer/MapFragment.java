@@ -67,9 +67,9 @@ public class MapFragment extends Fragment {
             Boolean isServiceReady = mainViewModel.isCameraReady.getValue();
             Boolean isCurrentlyRecording = mainViewModel.isRecording.getValue();
 
-            // Se o serviço ainda não estiver pronto, não deixamos iniciar/parar
+            //Se o serviço ainda não estiver pronto, não deixa iniciar/parar
             if (isServiceReady == null || !isServiceReady) {
-                Toast.makeText(getContext(), "O serviço ainda não está pronto.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Service not ready yet.", Toast.LENGTH_SHORT).show();
                 return;
             }
 

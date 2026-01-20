@@ -25,27 +25,26 @@ public class GPSHandler {
         void onLocationUpdate(Location location);
     }
 
-    private final FusedLocationProviderClient fusedLocationClient; // Novo cliente
+    private final FusedLocationProviderClient fusedLocationClient; //Cliente
     private final Context context;
     private final FileHandler fileHandler;
     private GPSDataListener listener;
-    private final LocationCallback locationCallback; // Novo callback
+    private final LocationCallback locationCallback;
 
     public GPSHandler(Context context, FileHandler fileHandler, GPSDataListener listener) {
         this.context = context;
         this.fileHandler = fileHandler;
         this.listener = listener;
 
-        // Inicializa o novo cliente
+        //Inicia o cliente
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
 
-        // Define o que acontece quando uma nova localização é recebida
+        //Define o que acontece quando uma nova localização é recebida
         this.locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
                 for (Location location : locationResult.getLocations()) {
                     if (location != null) {
-                        // Chamamos os mesmos métodos que antes
                         handleLocationUpdate(location);
                     }
                 }

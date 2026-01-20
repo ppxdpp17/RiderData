@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
             Manifest.permission.ACCESS_FINE_LOCATION
     };
 
-    // Nomes para as SharedPreferences (para a lógica de reiniciar)
+    //Nomes para as SharedPreferences (para a lógica de reiniciar)
     public static final String PREFS_NAME = "AppDrawerPrefs";
     public static final String KEY_PERMISSIONS_GRANTED_ONCE = "permissions_granted_once";
 
@@ -70,21 +70,20 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // --- 1. Inicializar o Launcher de Permissões ---
+        //Primeiro inicializa-se o launcher de permissões
         initializePermissionLauncher();
 
-        // --- 2. Mostrar a UI (o ecrã) ---
-        // É crucial chamar setContentView() ANTES de pedir permissões
-        // para que o utilizador veja a app.
+        //Depois mostr-se a UI (o ecrã)
+        //É crucial chamar setContentView() ANTES de pedir permissões para que o user veja a app
         setupFullscreen();
         setContentView(R.layout.activity_main);
         setupNavigation();
         handleIntentNavigation(getIntent());
 
-        // --- 3. Preparar o ViewModel ---
+        //Prepara o ViewModel
         mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
-        // --- 4. Pedir Permissões ---
+        //Pede permissões
         askForPermissions();
     }
 
@@ -101,16 +100,16 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (allGranted) {
-                        // Permissões foram dadas
+                        //Permissões foram dadas
                         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
                         boolean alreadyGrantedOnce = prefs.getBoolean(KEY_PERMISSIONS_GRANTED_ONCE, false);
 
                         if (!alreadyGrantedOnce) {
-                            // Se é a PRIMEIRA VEZ, reinicia a app
+                            //Se é a primeira vez, reinicia a app para "aplicar" permissões
                             prefs.edit().putBoolean(KEY_PERMISSIONS_GRANTED_ONCE, true).apply();
                             restartApp();
                         } else {
-                            // Se não é a primeira vez, apenas inicia o serviço
+                            //Se não é a primeira vez, apenas inicia o serviço
                             startAndBindService();
                         }
                     } else {
@@ -133,16 +132,15 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (!permissionsToRequest.isEmpty()) {
-            // Se faltam permissões, lançamos o pedido
+            //Se faltam permissões, lança o pedido
             permissionLauncher.launch(permissionsToRequest.toArray(new String[0]));
         } else {
-            // --- MUDANÇA PRINCIPAL ---
-            // Se já temos todas as permissões, iniciamos o serviço imediatamente
+            //Se já temos todas as permissões, apenas inicia o serviço
             startAndBindService();
         }
     }
 
-    // Este método agora só é chamado DEPOIS de as permissões estarem confirmadas
+    //Este método só é chamado depois das permissões estarem confirmadas
     private void startAndBindService() {
         Intent intent = new Intent(this, RecordingService.class);
 
@@ -151,11 +149,8 @@ public class MainActivity extends AppCompatActivity {
         } else {
             startService(intent);
         }
-
         bindService(intent, connection, Context.BIND_AUTO_CREATE);
     }
-
-
 
     private void restartApp() {
         Toast.makeText(this, "Permissions granted. Restarting the application...", Toast.LENGTH_SHORT).show();
@@ -165,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
         System.exit(0);
     }
 
-    // --- Métodos de UI (sem alterações) ---
+    //Métodos de UI
     private void setupFullscreen() {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowInsetsControllerCompat windowInsetsController =
@@ -184,7 +179,6 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(navView, navController);
     }
 
-
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -199,10 +193,9 @@ public class MainActivity extends AppCompatActivity {
         String navTarget = intent.getStringExtra("navigate_to");
         if ("map".equals(navTarget) && navController != null) {
             try {
-                // Substitui R.id.mapFragment pelo id real do teu destino no nav_graph
                 navController.navigate(R.id.mapFragment);
             } catch (IllegalArgumentException e) {
-                Log.w("MainActivity", "Destino de navegação 'mapFragment' não encontrado.");
+                Log.w("MainActivity", "Navigation destiny 'mapfragment' not found.");
             }
         }
     }

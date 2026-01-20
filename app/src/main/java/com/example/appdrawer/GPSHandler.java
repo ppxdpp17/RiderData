@@ -53,33 +53,33 @@ public class GPSHandler {
     }
 
     public void startLocationUpdates() {
-        // Cria o pedido de localização
+        //Cria o pedido de localização
         LocationRequest locationRequest = new LocationRequest.Builder(
-                Priority.PRIORITY_HIGH_ACCURACY, // Queremos a máxima precisão
-                500) // Intervalo desejado de 500ms
-                .setWaitForAccurateLocation(true) // Espera por uma boa localização (mas será mais rápido que o GPS puro)
-                .setMinUpdateIntervalMillis(100) // Intervalo mínimo de 100ms
+                Priority.PRIORITY_HIGH_ACCURACY, //Configura-o para máxima precisão
+                500) //Intervalo baixo
+                .setWaitForAccurateLocation(true) //Espera por uma boa localização (rápido que o GPS puro)
+                .setMinUpdateIntervalMillis(100) //Intervalo mínimo de 100ms
                 .build();
 
-        // Verifica as permissões
+        //Verifica as permissões
         if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            Log.e("GPSHandler", "Permissão de localização em falta. Não é possível iniciar updates.");
+            Log.e("GPSHandler", "Location permission missing. Not possible to update location.");
             return;
         }
 
-        // Inicia os pedidos de localização
+        //Inicia os pedidos de localização
         fusedLocationClient.requestLocationUpdates(locationRequest,
                 locationCallback,
-                Looper.getMainLooper()); // Usa a thread principal
+                Looper.getMainLooper()); //Usa a thread principal
     }
 
     public void stopLocationUpdates() {
-        // Para os pedidos o
+        //Para os pedidos o
         fusedLocationClient.removeLocationUpdates(locationCallback);
     }
 
-    // Método privado para lidar com a localização (chamado pelo callback)
+    //Método privado para lidar com a localização (chamado pelo callback)
     private void handleLocationUpdate(Location location) {
         if (listener != null) {
             listener.onLocationUpdate(location);
@@ -92,7 +92,7 @@ public class GPSHandler {
             long timestampNanos = location.getElapsedRealtimeNanos();
 
             String line = String.format(Locale.US, "GPS,%d,%.8f,%.8f,%.2f\n",
-                    timestampNanos, // Usar o timestamp corrigido
+                    timestampNanos,
                     location.getLatitude(),
                     location.getLongitude(),
                     speedKmh);

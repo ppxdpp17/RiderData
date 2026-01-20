@@ -44,7 +44,7 @@ public class VideoHandler {
 
         preview = new Preview.Builder().build();
 
-        // Configuração de qualidade FHD
+        //Configuração de qualidade FHD
         QualitySelector qualitySelector = QualitySelector.fromOrderedList(
                 Arrays.asList(Quality.FHD, Quality.HD, Quality.SD),
                 FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)
@@ -60,7 +60,7 @@ public class VideoHandler {
         if (isCameraBoundToService) return;
 
         try {
-            Log.d("VideoHandler", "A LIGAR câmara (bind).");
+            Log.d("VideoHandler", "Binding camera.");
             cameraProvider.unbindAll();
 
             CameraSelector cameraSelector = new CameraSelector.Builder()
@@ -70,49 +70,43 @@ public class VideoHandler {
             isCameraBoundToService = true;
 
         } catch (Exception e) {
-            Log.e("VideoHandler", "Falha ao ligar câmara", e);
+            Log.e("VideoHandler", "Error while connecting to camera", e);
         }
     }
 
-    // --- NOVO MÉTODO PARA DESLIGAR A CÂMARA ---
+    //Método para desligar a câmara
     public void unbindCamera() {
         if (!isCameraBoundToService) return;
 
         try {
-            Log.d("VideoHandler", "A DESLIGAR câmara (unbind).");
+            Log.d("VideoHandler", "Unbinding camera.");
             cameraProvider.unbindAll();
             isCameraBoundToService = false;
         } catch (Exception e) {
-            Log.e("VideoHandler", "Falha ao desligar câmara", e);
+            Log.e("VideoHandler", "Error while disconnecting the camera", e);
         }
     }
 
     public void linkPreviewToFragment(PreviewView previewView) {
-        // Garante que a câmara está ligada antes de mostrar a preview
+        //Garante que a câmara está ligada antes de mostrar a preview
         bindCameraToServiceLifecycle();
 
         previewView.setVisibility(android.view.View.VISIBLE);
-        // previewView.bringToFront(); // Pode não ser necessário e causar problemas de layout
-        // previewView.requestLayout();
 
-        Log.d("VideoHandler", "A ligar superfície de preview.");
+        Log.d("VideoHandler", "Connecting preview");
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
     }
 
     public void unlinkPreviewFromFragment() {
-        Log.d("VideoHandler", "A desligar superfície de preview.");
+        Log.d("VideoHandler", "Turning off preview.");
         preview.setSurfaceProvider(null);
-
-        // NOTA: Não desligamos a câmara aqui.
-        // A decisão de desligar (unbind) é feita pelo Serviço,
-        // dependendo se estamos a gravar ou não.
     }
 
     @SuppressLint("MissingPermission")
     public void startVideoRecording(File sessionDir) {
         if (videoCapture == null) return;
 
-        // Garante que a câmara está ligada antes de gravar
+        //Garante que a câmara está ligada antes de gravar
         bindCameraToServiceLifecycle();
 
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(System.currentTimeMillis());
@@ -131,9 +125,9 @@ public class VideoHandler {
             if (event instanceof VideoRecordEvent.Finalize) {
                 VideoRecordEvent.Finalize finalizeEvent = (VideoRecordEvent.Finalize) event;
                 if (finalizeEvent.hasError()) {
-                    Log.e("VideoHandler", "Erro gravação: " + finalizeEvent.getError());
+                    Log.e("VideoHandler", "Recording error: " + finalizeEvent.getError());
                 } else {
-                    Log.d("VideoHandler", "Vídeo guardado: " + videoFile.getAbsolutePath());
+                    Log.d("VideoHandler", "Video saved: " + videoFile.getAbsolutePath());
                 }
             }
         });
@@ -146,7 +140,7 @@ public class VideoHandler {
         }
     }
 
-    // Método auxiliar para o Serviço saber se estamos a gravar
+    //Método auxiliar para o Serviço saber se algo está a ser gravado
     public boolean isRecording() {
         return activeRecording != null;
     }

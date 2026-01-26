@@ -9,6 +9,7 @@ import java.util.Locale;
 import android.os.HandlerThread;
 import android.os.Handler;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 public class SensorHandler{
 
@@ -28,6 +29,8 @@ public class SensorHandler{
     private float accelBiasX, accelBiasY, accelBiasZ;
     private float gyroBiasX, gyroBiasY, gyroBiasZ;
 
+    private long bootTimeOffset = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+
     //Construtor
     private final SensorEventListener accelListener = new SensorEventListener() {
         @Override
@@ -41,8 +44,8 @@ public class SensorHandler{
             if (listener != null) listener.onAccelerometerData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                long timestampMillis = event.timestamp / 1000000L;
-                String line = String.format(Locale.US, "ACEL,%d,%.8f,%.8f,%.8f\n", timestampMillis, x, y, z);
+                long unixTimestamp = (event.timestamp / 1000000L) + bootTimeOffset;
+                String line = String.format(Locale.US, "ACEL,%d,%.8f,%.8f,%.8f\n", unixTimestamp, x, y, z);
                 fileHandler.writeData(line);
             }
         }
@@ -62,8 +65,9 @@ public class SensorHandler{
             if (listener != null) listener.onGyroscopeData(x, y, z);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                long timestampMillis = event.timestamp / 1000000L;
-                String line = String.format(Locale.US, "GYRO,%d,%.8f,%.8f,%.8f\n", timestampMillis, x, y, z);
+                long unixTimestamp = (event.timestamp / 1000000L) + bootTimeOffset;
+
+                String line = String.format(Locale.US, "GYRO,%d,%.8f,%.8f,%.8f\n", unixTimestamp, x, y, z);
                 fileHandler.writeData(line);
             }
         }
@@ -86,8 +90,8 @@ public class SensorHandler{
             if (listener != null) listener.onAhrsData(pitch, roll, yaw);
 
             if (fileHandler != null && fileHandler.isRecording()) {
-                long timestampMillis = event.timestamp / 1000000L;
-                String line = String.format(Locale.US, "AHRS,%d,%.8f,%.8f,%.8f\n", timestampMillis, pitch, roll, yaw);
+                long unixTimestamp = (event.timestamp / 1000000L) + bootTimeOffset;
+                String line = String.format(Locale.US, "AHRS,%d,%.8f,%.8f,%.8f\n", unixTimestamp, pitch, roll, yaw);
                 fileHandler.writeData(line);
             }
         }

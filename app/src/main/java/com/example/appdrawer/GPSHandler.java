@@ -88,11 +88,12 @@ public class GPSHandler {
         if (fileHandler != null && fileHandler.isRecording()) {
             float speedKmh = location.getSpeed() * 3.6f;
 
-            // Obtém o tempo em nanossegundos desde o boot.
-            long timestampNanos = location.getElapsedRealtimeNanos();
+            //Obtém o tempo em nanossegundos desde o boot.
+            long timestampMillis = location.getElapsedRealtimeNanos() / 1000000L;
+
 
             String line = String.format(Locale.US, "GPS,%d,%.8f,%.8f,%.2f\n",
-                    timestampNanos,
+                    timestampMillis,
                     location.getLatitude(),
                     location.getLongitude(),
                     speedKmh);

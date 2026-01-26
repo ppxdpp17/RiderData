@@ -49,7 +49,7 @@ public class FileHandler {
                 "***********************************************************************************************\n" +
                 "CSV columns:\n" +
                 "Sensor - Indicates which sensor collected the data;\n" +
-                "Timestamp - Represents the moment (in nanoseconds) when the data was collected;\n" +
+                "Timestamp - Represents the moment (in milliseconds) when the data was collected;\n" +
                 "Value_X - Represents X-axis values for accelerometer and gyroscope, represents pitch for AHRS, and latitude for GPS;\n" +
                 "Value_Y - Represents Y-axis values for accelerometer and gyroscope, represents roll for AHRS, and longitude for GPS;\n" +
                 "Value_Z - Represents Z-axis values for accelerometer and gyroscope, represents yaw for AHRS, and speed for GPS;\n" +

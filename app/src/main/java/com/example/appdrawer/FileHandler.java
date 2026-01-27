@@ -61,10 +61,10 @@ public class FileHandler {
                 "GPS - Global Positioning System\n" +
                 "***********************************************************************************************\n" +
                 "Frequency Sampling:\n" +
-                "Accelerometer - %s;\n" +
-                "Gyroscope - %s;\n" +
-                "AHRS - %s;\n" +
-                "GPS - %s;\n" +
+                "Accelerometer - 403Hz;\n" +
+                "Gyroscope - 403Hz;\n" +
+                "AHRS - 201Hz;\n" +
+                "GPS - 1Hz;\n" +
                 "\n" +
                 "Units of Measurement:\n" +
                 "Accelerometer - acceleration in m/s^2;\n" +

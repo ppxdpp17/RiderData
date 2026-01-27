@@ -1,22 +1,22 @@
 # 📱 Multimodal Smartphone Data Acquisition for ARAS (Android App)
 
-Aplicação Android para recolha de dados multimodais (IMU, AHRS, GPS) e vídeo, desenvolvida para apoiar estudos e desenvolvimento de Advanced Rider Assistance Systems (ARAS). A app regista sensores do smartphone em ficheiros CSV sincronizados e grava vídeo em MP4, gerando conjuntos de dados para análise de comportamento do condutor, deteção de quedas, classificação de superfície, entre outros.
+An Android application for multimodal data acquisition (IMU, AHRS, GPS) and video recording, developed to support research and development of Advanced Rider Assistance Systems (ARAS). The application logs smartphone sensor data into synchronized CSV files and records video in MP4 format, generating datasets for driver behavior analysis, fall detection, surface classification, and other related studies.
 
 ---
 
-## 🎯 Visão geral / Objetivo
+## 🎯 Overview / Objective
 
-Esta aplicação foi desenvolvida para:
+This application was designed to:
 
-- Capturar dados de acelerómetro, giroscópio, AHRS (roll/pitch/yaw) e GPS em tempo-real  
-- Gravar vídeo sincronizado com os dados de sensores  
-- Guardar os registos em ficheiros organizados por sessão para posterior análise e publicação de datasets  
+- Capture real-time data from accelerometer, gyroscope, AHRS (roll/pitch/yaw), and GPS sensors.  
+- Record video synchronized with sensor data.
+- Store logs in session-organized directories for posterior analysis and dataset publication.
 
-É ideal para investigação em sistemas de assistência ao condutor, análise de movimentos e estudos de percepção de segurança.
+It is specifically tailored for research in rider assistance systems, motion analysis, and safety perception studies.
 
 ---
 
-## 📁 Estrutura atual do repositório
+## 📁 Repository Structure
 ├─ app/ # Android Source Code (Android Studio project)  
 ├─ gradle/  
 ├─ .gitignore  
@@ -31,23 +31,23 @@ Esta aplicação foi desenvolvida para:
 
 ---
 
-## ⚙️ Funcionalidades principais
+## ⚙️ Key Features
 
-- Leitura em tempo-real de:
-  - Acelerómetro (ACEL)
-  - Giroscópio (GYRO)
+- Real-time data readings for:
+  - Accelerometer (ACEL)
+  - Gyroscope (GYRO)
   - AHRS (roll, pitch, yaw)
-  - GPS (lat, lon, velocidade)
-- Gravação sincronizada de dados em CSV e vídeo em MP4  
-- Organização automática das gravações em pastas `RiderData/Collection_dd_mm_yy_hh_mm_ss/`  
-- Interface simples para iniciar/parar recolha  
-- Exportável para análise offline  
+  - GPS (lat, lon, speed)
+- Synchronized recording: Simultaneous CSV data logging and MP4 video encoding
+- Automated organization: Recordings are automatically structured into directories: `RiderData/Collection_dd_mm_yy_hh_mm_ss/`  
+- User Interface: Streamlined interface for starting and stopping data collection.
+- Data Export: Optimized for offline analysis and processing.
 
 ---
 
-## 🧾 Formato dos dados (CSV)
+## 🧾 Data Format (CSV)
 
-Cada linha do CSV segue o formato:
+Each entry in the CSV file follows the format:
 
 ACEL,Timestamp,accX,accY,accZ  
 GYRO,Timestamp,gyrX,gyrY,gyrZ  
@@ -55,7 +55,7 @@ AHRS,Timestamp,roll,pitch,yaw
 GPS,Timestamp,lat,lon,spd
 
 
-### 📌 Exemplo de linhas reais
+### 📌 Sample Data Entries
 
 ACEL,1625059200123,0.12,-9.81,0.03  
 GYRO,1625059200125,0.001,0.002,-0.003  
@@ -65,35 +65,35 @@ GPS,1625059201000,41.3005,-7.7480,12.4
 
 ---
 
-## 🧰 Requisitos / Dependências
+## 🧰 Requirements / Dependencies
 
 - Android Studio  
 - Android SDK  
 - Java JDK 11+  
-- Permissões Android necessárias:
+- Required Android Permissions:
   - `CAMERA`
   - `WRITE_EXTERNAL_STORAGE`
   - `ACCESS_FINE_LOCATION`
   - `RECORD_AUDIO`
-- (Opcional) Bibliotecas externas podem ser indicadas no `build.gradle.kts`
+- (Optional) External libraries can be specified in `build.gradle.kts`
 
 ---
 
-## 🚀 Build & execução (linha de comandos / Android Studio)
+## 🚀 Build & Execution (CLI / Android Studio)
 
-1. Abrir a pasta do projecto no Android Studio (`app/`)  
-2. Verificar o `build.gradle.kts` e configurar o SDK/JDK conforme necessário  
-3. Ligar um dispositivo Android físico  
-4. Executar a app  
+1. Open the project folder in Android Studio (`app/`)  
+2. Verify `build.gradle.kts` and configure the SDK/JDK as required  
+3. Connect a physical Android device  
+4. Build and run the application  
 
 ---
 
 ## 📦 Releases
 
-Versões compiladas da aplicação (APK) disponíveis para testes e uso direto:
+Compiled application versions (APK) are available for testing and direct deployment:
 
-- Última versão: [v2.0.0](https://github.com/ppxdpp17/RiderData/releases/tag/v2.0.0)
-- Histórico completo disponível na secção [Releases](https://github.com/ppxdpp17/RiderData/releases)
+- Last Version: [v2.0.0](https://github.com/ppxdpp17/RiderData/releases/tag/v2.0.0)
+- Release History: Available in the [Releases](https://github.com/ppxdpp17/RiderData/releases) section
 
 ---
 

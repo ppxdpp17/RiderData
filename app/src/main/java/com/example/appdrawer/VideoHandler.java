@@ -44,9 +44,9 @@ public class VideoHandler {
 
         preview = new Preview.Builder().build();
 
-        //Configuração de qualidade FHD
+        //Configuração de qualidade de vídeo
         QualitySelector qualitySelector = QualitySelector.fromOrderedList(
-                Arrays.asList(Quality.FHD, Quality.HD, Quality.SD),
+                Arrays.asList(Quality.UHD, Quality.FHD, Quality.HD, Quality.SD),
                 FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)
         );
 

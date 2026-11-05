@@ -40,7 +40,7 @@ public class FileHandler {
                 "Creation date: " + currentDateTime + "\n" +
                 "Developed by: Pedro Duarte\n" +
                 "Version 3.3 November 2025\n" +
-                "The AppDrawer application stores data from various sensors available on the smartphone, namely accelerometer, gyroscope, AHRS, and GPS. In addition, it records a video from the rear camera view of the phone.\n" +
+                "The " + appName + " application stores data from various sensors available on the smartphone, namely accelerometer, gyroscope, AHRS, and GPS. In addition, it records a video from the rear camera view of the phone.\n" +
                 "Smartphone used:\n" +
                 "Manufacturer - " + fabricante + "\n" +
                 "Model - " + modelo + "\n" +
@@ -58,7 +58,7 @@ public class FileHandler {
                 "ACEL - Accelerometer;\n" +
                 "GYRO - Gyroscope;\n" +
                 "AHRS - Attitude and Heading Reference System;\n" +
-                "GPS - Global Positioning System\n" +
+                "GPS - Fused Location Provider (GNSS/Network)"\n" +
                 "***********************************************************************************************\n" +
                 "Frequency Sampling:\n" +
                 "Accelerometer - 403Hz;\n" +
@@ -67,10 +67,10 @@ public class FileHandler {
                 "GPS - 1Hz;\n" +
                 "\n" +
                 "Units of Measurement:\n" +
-                "Accelerometer - acceleration in m/s^2;\n" +
+                "Accelerometer - specific force (linear acceleration + gravity) in m/s^2;\n" +
                 "Gyroscope - angular velocity in rad/s;\n" +
                 "AHRS - degrees (all parameters);\n" +
-                "GPS - minutes and seconds (Value_X and Value_Y), and km/h (Value_Z);\n" +
+                "GPS - Decimal Degrees (Value_X and Value_Y), and km/h (Value_Z);\n" +
                 "***********************************************************************************************\n" +
                 "COLLECTED DATA:";
     }

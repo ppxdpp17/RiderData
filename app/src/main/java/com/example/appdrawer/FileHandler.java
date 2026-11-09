@@ -58,13 +58,13 @@ public class FileHandler {
                 "ACEL - Accelerometer;\n" +
                 "GYRO - Gyroscope;\n" +
                 "AHRS - Attitude and Heading Reference System;\n" +
-                "GPS - Fused Location Provider (GNSS/Network)"\n" +
+                "GPS - Fused Location Provider (GNSS/Network);\n"" +
                 "***********************************************************************************************\n" +
                 "Frequency Sampling:\n" +
                 "Accelerometer - 403Hz;\n" +
                 "Gyroscope - 403Hz;\n" +
                 "AHRS - 201Hz;\n" +
-                "GPS - 1Hz;\n" +
+                "GPS - 1 Hz;\n" +
                 "\n" +
                 "Units of Measurement:\n" +
                 "Accelerometer - specific force (linear acceleration + gravity) in m/s^2;\n" +

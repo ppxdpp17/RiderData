@@ -1,18 +1,22 @@
 # 📱 Multimodal Smartphone Data Acquisition for ARAS (Android App)
 
-An Android application for multimodal data acquisition (IMU, AHRS, GPS) and video recording, developed to support research and development of Advanced Rider Assistance Systems (ARAS). The application logs smartphone sensor data into synchronized CSV files and records video in MP4 format, generating datasets for driver behavior analysis, fall detection, surface classification, and other related studies.
+Android application that logs smartphone sensor data (accelerometer, gyroscope, rotation-vector orientation, fused location) to time-stamped CSV files and records concurrent video in MP4 format. It was developed to support research on Advanced Rider Assistance Systems (ARAS) and was used to acquire the dataset published at https://doi.org/10.5281/zenodo.18305812.
+
+See the companion article for more in-depth analysis.
 
 ---
 
-## 🎯 Overview / Objective
+## ⚙️ Sensors and configuration
 
-This application was designed to:
+| Stream | Android API | Rate |
+|---|---|---|
+| ACEL | Sensor.TYPE_ACCELEROMETER (specific force, gravity included) | ≈403 Hz |
+| GYRO | Sensor.TYPE_GYROSCOPE | ≈403 Hz |
+| AHRS | Sensor.TYPE_ROTATION_VECTOR → getOrientation() | ≈202 Hz |
+| GPS | FusedLocationProviderClient (HIGH_ACCURACY, 500 ms requested) | ≈1 Hz |
 
-- Capture real-time data from accelerometer, gyroscope, AHRS (roll/pitch/yaw), and GPS sensors.  
-- Record video synchronized with sensor data.
-- Store logs in session-organized directories for posterior analysis and dataset publication.
-
-It is specifically tailored for research in rider assistance systems, motion analysis, and safety perception studies.
+All listeners use SENSOR_DELAY_FASTEST. Timestamps are Unix epoch ms: SensorEvent.timestamp/1e6 + bootTimeOffset (1 ms resolution). 
+Calibration (Settings): device flat, screen up, 500 samples; gyroscope offsets on 3 axes, accelerometer offsets on X and Y only.
 
 ---
 
@@ -28,31 +32,17 @@ It is specifically tailored for research in rider assistance systems, motion ana
 ├─ LICENSE  
 └─ README.md  
 
-
----
-
-## ⚙️ Key Features
-
-- Real-time data readings for:
-  - Accelerometer (ACEL)
-  - Gyroscope (GYRO)
-  - AHRS (roll, pitch, yaw)
-  - GPS (lat, lon, speed)
-- Synchronized recording: Simultaneous CSV data logging and MP4 video encoding
-- Automated organization: Recordings are automatically structured into directories: `RiderData/Collection_dd_mm_yy_hh_mm_ss/`  
-- User Interface: Streamlined interface for starting and stopping data collection.
-- Data Export: Optimized for offline analysis and processing.
-
 ---
 
 ## 🧾 Data Format (CSV)
 
 Each entry in the CSV file follows the format:
 
-ACEL,Timestamp,accX,accY,accZ  
-GYRO,Timestamp,gyrX,gyrY,gyrZ  
-AHRS,Timestamp,roll,pitch,yaw  
-GPS,Timestamp,lat,lon,spd
+Sensor,Timestamp,Value_X,Value_Y,Value_Z
+ACEL,Timestamp,accX,accY,accZ      (m/s², smartphone frame)
+GYRO,Timestamp,gyrX,gyrY,gyrZ      (rad/s, smartphone frame)
+AHRS,Timestamp,pitch,roll,yaw      (degrees, device Euler angles, not vehicle angles)
+GPS,Timestamp,lat,lon,spd          (decimal degrees, km/h; fused location)
 
 
 ### 📌 Sample Data Entries
@@ -65,8 +55,8 @@ GPS,1625059201000,41.3005,-7.7480,12.4
 
 ---
 
-## 🧰 Requirements / Dependencies
-
+## 🚀 Build and Requirements 
+Open the repository root in Android Studio, connect a physical device, build and run.
 - Android Studio  
 - Android SDK  
 - Java JDK 11+  
@@ -79,31 +69,15 @@ GPS,1625059201000,41.3005,-7.7480,12.4
 
 ---
 
-## 🚀 Build & Execution (CLI / Android Studio)
-
-1. Open the project folder in Android Studio (`app/`)  
-2. Verify `build.gradle.kts` and configure the SDK/JDK as required  
-3. Connect a physical Android device  
-4. Build and run the application  
-
----
-
 ## 📦 Releases
 
 Compiled application versions (APK) are available for testing and direct deployment:
 
-- Last Version: [v2.0.0](https://github.com/ppxdpp17/RiderData/releases/tag/v2.0.0)
+- Last Version: [v4](https://github.com/ppxdpp17/RiderData/releases/tag/v4)
 - Release History: Available in the [Releases](https://github.com/ppxdpp17/RiderData/releases) section
 
 ---
 
-<!--## 📸 Screenshots
-
-Abaixo estão algumas imagens da aplicação em funcionamento:
-
-| Tela Principal | Visualização de Sensores | Gravação de Vídeo |
-|----------------|---------------------------|-------------------|
-| ![Main](https://github.com/seu-repositorio/assets/main_screen.png) | ![Sensors](https://github.com/seu-repositorio/assets/sensors.png) | ![Video](https://github.com/seu-repositorio/assets/video_recording.png) |
-
----
--->
+## Citation
+Please cite the dataset (DOI above) and the companion article [].
+License: GPL-3.0.

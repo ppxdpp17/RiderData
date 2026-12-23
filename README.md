@@ -38,11 +38,11 @@ Calibration (Settings): device flat, screen up, 500 samples; gyroscope offsets o
 
 Each entry in the CSV file follows the format:
 
-Sensor,Timestamp,Value_X,Value_Y,Value_Z
-ACEL,Timestamp,accX,accY,accZ      (m/s², smartphone frame)
-GYRO,Timestamp,gyrX,gyrY,gyrZ      (rad/s, smartphone frame)
-AHRS,Timestamp,pitch,roll,yaw      (degrees, device Euler angles, not vehicle angles)
-GPS,Timestamp,lat,lon,spd          (decimal degrees, km/h; fused location)
+Sensor,Timestamp,Value_X,Value_Y,Value_Z  
+ACEL,Timestamp,accX,accY,accZ      &emsp;&emsp;(m/s², smartphone frame)  
+GYRO,Timestamp,gyrX,gyrY,gyrZ      &emsp;&emsp;(rad/s, smartphone frame)  
+AHRS,Timestamp,pitch,roll,yaw      &emsp;&emsp;(degrees, device Euler angles, not vehicle angles)  
+GPS,Timestamp,lat,lon,spd          &emsp;&emsp;(decimal degrees, km/h; fused location)
 
 
 ### 📌 Sample Data Entries
